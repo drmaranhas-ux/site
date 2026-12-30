@@ -1,0 +1,6 @@
+{
+  "name": "Dr. José Roberto Maranhas Júnior | Ortopedia e Traumatologia",
+  "description": "Website oficial do Dr. José Roberto Maranhas Júnior (CRM-MG 16833), Ortopedista e Traumatologista em Juiz de Fora, com agendamento online no Centro Médico Rio Branco, tour 360º virtual, assistente de IA, acessibilidade avançada e depoimentos.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

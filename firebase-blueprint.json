@@ -1,0 +1,233 @@
+{
+  "entities": {
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Online consultation appointment requested by a patient for Centro Médico Rio Branco.",
+      "type": "object",
+      "properties": {
+        "patientName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Full name of the patient."
+        },
+        "patientPhone": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 30,
+          "pattern": "^[0-9+()\\-\\s]+$",
+          "description": "Contact phone or WhatsApp number."
+        },
+        "patientEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "description": "Patient email address."
+        },
+        "service": {
+          "type": "string",
+          "enum": ["consultation", "knee", "fracture", "spine"],
+          "description": "Selected orthopedic specialty."
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "minLength": 10,
+          "maxLength": 10,
+          "description": "Appointment date in YYYY-MM-DD format."
+        },
+        "timeSlot": {
+          "type": "string",
+          "pattern": "^[0-2][0-9]:[0-5][0-9]$",
+          "minLength": 5,
+          "maxLength": 5,
+          "description": "Appointment time slot in HH:MM format."
+        },
+        "insurance": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Health insurance plan or private consultation."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional brief symptom notes."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "completed", "cancelled"],
+          "description": "Lifecycle status of the appointment."
+        },
+        "confirmationCode": {
+          "type": "string",
+          "pattern": "^MR-[A-Z0-9]{6}$",
+          "minLength": 9,
+          "maxLength": 9,
+          "description": "Short reference code shown to the patient."
+        },
+        "patientUid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Optional Firebase Auth UID if the patient was signed in."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last status update."
+        }
+      },
+      "required": [
+        "patientName",
+        "patientPhone",
+        "patientEmail",
+        "service",
+        "date",
+        "timeSlot",
+        "status",
+        "confirmationCode",
+        "createdAt"
+      ]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Patient testimonial moderated by the clinic administrator before public display.",
+      "type": "object",
+      "properties": {
+        "authorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Patient display name."
+        },
+        "treatment": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Specialty or treatment category."
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600,
+          "description": "Patient review message."
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Star rating from 1 to 5."
+        },
+        "approved": {
+          "type": "boolean",
+          "description": "Whether the testimonial is approved for public display."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of submission."
+        }
+      },
+      "required": ["authorName", "treatment", "comment", "rating", "approved", "createdAt"]
+    },
+    "SiteMeta": {
+      "title": "SiteMeta",
+      "description": "Published site version and short update announcement for visitor refresh alerts.",
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Content version identifier."
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Short update summary for patients."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of publish."
+        }
+      },
+      "required": ["version", "message", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Trusted administrator marker document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Administrator email address."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Administrative role."
+        }
+      },
+      "required": ["email", "role"]
+    },
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Visual editor content payload storing custom page blocks, text overrides, images, and section visibility.",
+      "type": "object",
+      "properties": {
+        "payloadJson": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200000,
+          "description": "Validated JSON representation of site overrides, section toggles, and custom page blocks."
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Published or draft content version string."
+        },
+        "updatedBy": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Verified administrator email who saved the content."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the save or publish action."
+        }
+      },
+      "required": ["payloadJson", "version", "updatedBy", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Patient consultation bookings (PII-protected; readable/manageable only by verified admin or owning signed-in patient)."
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/Testimonial" },
+      "description": "Publicly readable approved patient testimonials; submissions start unapproved and are moderated by admin."
+    },
+    "/site_meta/{metaId}": {
+      "schema": { "$ref": "#/entities/SiteMeta" },
+      "description": "Public site version document for displaying the content update arrow."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Explicit administrator allowlist documents."
+    },
+    "/site_content/{docId}": {
+      "schema": { "$ref": "#/entities/SiteContent" },
+      "description": "Visual editor draft (admin-only read/write) and published (public read, admin-only write) site content."
+    }
+  }
+}

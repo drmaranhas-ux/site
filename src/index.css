@@ -1,0 +1,84 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+
+  --color-petrol: #0B3954;
+  --color-petrol-deep: #072638;
+  --color-teal: #087E8B;
+  --color-teal-dark: #06636E;
+  --color-mist: #BFD7EA;
+  --color-mist-soft: #E8F2F8;
+  --color-canvas: #F5F5F5;
+  --color-ink: #1F2937;
+  --color-gold: #B89242;
+  --color-gold-light: #D4B46A;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    overflow-x: hidden;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  *:focus-visible {
+    outline: 2px solid #087E8B;
+    outline-offset: 2px;
+  }
+}
+
+/* Contrast Accessibility Modes */
+html[data-contrast="high"] {
+  filter: contrast(1.22);
+}
+
+html[data-contrast="high"] body {
+  background-color: #ffffff;
+  color: #050a0e;
+}
+
+html.dark[data-contrast="high"] body {
+  background-color: #000000;
+  color: #ffffff;
+}
+
+html[data-contrast="soft"] {
+  filter: contrast(0.92) sepia(0.06);
+}
+
+/* Adjustable Font Scales */
+html[data-font-scale="md"] {
+  font-size: 112.5%;
+}
+
+html[data-font-scale="lg"] {
+  font-size: 122%;
+}
+
+/* Dyslexia-Friendly Spacing Mode */
+html[data-spacing="wide"] body {
+  letter-spacing: 0.03em;
+  word-spacing: 0.1em;
+  line-height: 1.75;
+}
+
+/* Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
