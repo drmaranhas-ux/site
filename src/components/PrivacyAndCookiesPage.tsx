@@ -1,15 +1,20 @@
 import { useState, useEffect } from 'react';
 import {
-  ShieldCheck,
-  Cookie,
-  Lock,
-  FileText,
-  Mail,
-  Phone,
-  MapPin,
-  Check,
   ArrowRight,
+  Check,
+  Cookie,
+  Database,
+  FileText,
+  Info,
+  Lock,
+  Mail,
+  MapPin,
+  Phone,
+  Scale,
+  ShieldCheck,
   SlidersHorizontal,
+  Table2,
+  UserCheck,
 } from 'lucide-react';
 import type { Language } from '../lib/i18n';
 import type { RoutePath } from './Header';
@@ -317,7 +322,8 @@ export function PrivacyAndCookiesPage({
             </article>
 
             <article className="space-y-3 pb-8 border-b border-[#0B3954]/10 dark:border-white/10">
-              <h2 className="font-display text-xl font-semibold text-[#0B3954] dark:text-white">
+              <h2 className="flex items-center gap-2 font-display text-xl font-semibold text-[#0B3954] dark:text-white">
+                <Scale className="w-5 h-5 text-[#087E8B] dark:text-[#D4B46A] shrink-0" strokeWidth={1.65} aria-hidden="true" />
                 3. Base Legal e Compartilhamento
               </h2>
               <p>
@@ -328,14 +334,17 @@ export function PrivacyAndCookiesPage({
               <p>
                 A infraestrutura técnica do site utiliza serviços em nuvem com criptografia em
                 trânsito (HTTPS/TLS) — como Google Firebase (armazenamento seguro de solicitações e
-                autenticação administrativa) e Cloudinary (entrega otimizada do vídeo institucional).
-                Ao acessar links externos (WhatsApp, Instagram, Facebook ou Centro Médico Rio
-                Branco), aplicam-se também as políticas dessas respectivas plataformas.
+                autenticação administrativa), Google Maps Platform (exibição do mapa interativo de
+                localização nas páginas de Contato e Locais) e Cloudinary (entrega otimizada do
+                vídeo institucional). Ao acessar links externos (WhatsApp, Instagram, Facebook ou
+                Centro Médico Rio Branco), aplicam-se também as políticas dessas respectivas
+                plataformas.
               </p>
             </article>
 
             <article className="space-y-3 pb-8 border-b border-[#0B3954]/10 dark:border-white/10">
-              <h2 className="font-display text-xl font-semibold text-[#0B3954] dark:text-white">
+              <h2 className="flex items-center gap-2 font-display text-xl font-semibold text-[#0B3954] dark:text-white">
+                <Database className="w-5 h-5 text-[#087E8B] dark:text-[#D4B46A] shrink-0" strokeWidth={1.65} aria-hidden="true" />
                 4. Retenção e Segurança das Informações
               </h2>
               <p>
@@ -348,7 +357,8 @@ export function PrivacyAndCookiesPage({
             </article>
 
             <article className="space-y-3 pb-8 border-b border-[#0B3954]/10 dark:border-white/10">
-              <h2 className="font-display text-xl font-semibold text-[#0B3954] dark:text-white">
+              <h2 className="flex items-center gap-2 font-display text-xl font-semibold text-[#0B3954] dark:text-white">
+                <UserCheck className="w-5 h-5 text-[#087E8B] dark:text-[#D4B46A] shrink-0" strokeWidth={1.65} aria-hidden="true" />
                 5. Seus Direitos como Titular (Art. 18 da LGPD)
               </h2>
               <p>Você pode solicitar, a qualquer momento e gratuitamente:</p>
@@ -375,7 +385,8 @@ export function PrivacyAndCookiesPage({
             </article>
 
             <article className="space-y-3">
-              <h2 className="font-display text-xl font-semibold text-[#0B3954] dark:text-white">
+              <h2 className="flex items-center gap-2 font-display text-xl font-semibold text-[#0B3954] dark:text-white">
+                <Info className="w-5 h-5 text-[#087E8B] dark:text-[#D4B46A] shrink-0" strokeWidth={1.65} aria-hidden="true" />
                 6. Atualizações e Aviso Médico
               </h2>
               <p>
@@ -490,7 +501,8 @@ export function PrivacyAndCookiesPage({
             </div>
 
             <article className="space-y-3 pb-8 border-b border-[#0B3954]/10 dark:border-white/10">
-              <h2 className="font-display text-xl font-semibold text-[#0B3954] dark:text-white">
+              <h2 className="flex items-center gap-2 font-display text-xl font-semibold text-[#0B3954] dark:text-white">
+                <Cookie className="w-5 h-5 text-[#087E8B] dark:text-[#D4B46A] shrink-0" strokeWidth={1.65} aria-hidden="true" />
                 O que são cookies e armazenamento local?
               </h2>
               <p>
@@ -502,7 +514,8 @@ export function PrivacyAndCookiesPage({
             </article>
 
             <article className="space-y-4 pb-8 border-b border-[#0B3954]/10 dark:border-white/10">
-              <h2 className="font-display text-xl font-semibold text-[#0B3954] dark:text-white">
+              <h2 className="flex items-center gap-2 font-display text-xl font-semibold text-[#0B3954] dark:text-white">
+                <Table2 className="w-5 h-5 text-[#087E8B] dark:text-[#D4B46A] shrink-0" strokeWidth={1.65} aria-hidden="true" />
                 Registros utilizados neste site
               </h2>
               <div className="overflow-x-auto rounded-xl border border-[#0B3954]/10 dark:border-white/10">

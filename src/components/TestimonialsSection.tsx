@@ -1,5 +1,13 @@
 import { useState, useEffect } from 'react';
-import { Star, MessageSquarePlus, CheckCircle2, X } from 'lucide-react';
+import {
+  CheckCircle2,
+  HeartHandshake,
+  MessageSquarePlus,
+  Quote,
+  Star,
+  UserCheck,
+  X,
+} from 'lucide-react';
 import {
   collection,
   query,
@@ -110,8 +118,9 @@ export function TestimonialsSection({ t }: { t: Translations }) {
       <div className="max-w-[1200px] mx-auto px-5 md:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#B89242] mb-3">
-              {t.testimonials.kicker}
+            <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase text-[#B89242] mb-3">
+              <HeartHandshake className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span>{t.testimonials.kicker}</span>
             </p>
             <h2 className="font-display text-3xl md:text-5xl font-semibold text-[#0B3954] dark:text-white leading-tight text-balance">
               {t.testimonials.title}
@@ -241,25 +250,37 @@ export function TestimonialsSection({ t }: { t: Translations }) {
               className="flex flex-col justify-between bg-[#F4F9FC] dark:bg-[#0F2333] border border-[#0B3954]/8 dark:border-white/10 rounded-2xl p-6 md:p-7"
             >
               <div>
-                <div className="flex items-center gap-0.5 mb-4" aria-label={`${item.rating} de 5 estrelas`}>
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star
-                      key={i}
-                      className={`w-4 h-4 ${
-                        i < item.rating
-                          ? 'fill-[#B89242] text-[#B89242]'
-                          : 'text-[#1F2937]/20 dark:text-white/20'
-                      }`}
-                    />
-                  ))}
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-0.5" aria-label={`${item.rating} de 5 estrelas`}>
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Star
+                        key={i}
+                        className={`w-4 h-4 ${
+                          i < item.rating
+                            ? 'fill-[#B89242] text-[#B89242]'
+                            : 'text-[#1F2937]/20 dark:text-white/20'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <Quote
+                    className="w-4 h-4 text-[#087E8B]/40 dark:text-[#D4B46A]/45 shrink-0"
+                    strokeWidth={1.65}
+                    aria-hidden="true"
+                  />
                 </div>
                 <p className="text-sm text-[#1F2937]/85 dark:text-[#E5EDF2] leading-relaxed">
                   “{item.comment}”
                 </p>
               </div>
               <div className="mt-6 pt-4 border-t border-[#0B3954]/10 dark:border-white/10">
-                <p className="text-sm font-semibold text-[#0B3954] dark:text-white">
-                  {item.authorName}
+                <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0B3954] dark:text-white">
+                  <UserCheck
+                    className="w-3.5 h-3.5 text-[#087E8B] dark:text-[#D4B46A] shrink-0"
+                    strokeWidth={1.65}
+                    aria-hidden="true"
+                  />
+                  <span>{item.authorName}</span>
                 </p>
                 <p className="text-xs text-[#1F2937]/60 dark:text-[#BFD7EA] mt-0.5">
                   {item.treatment}

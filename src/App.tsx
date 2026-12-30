@@ -5,10 +5,10 @@ import {
   Building2,
   MapPin,
   Phone,
+  PhoneCall,
   Mail,
   Clock,
   ExternalLink,
-  Compass,
   ArrowRight,
   ChevronRight,
   ChevronDown,
@@ -19,6 +19,14 @@ import {
   Pencil,
   Play,
   Image as ImageIcon,
+  Home,
+  HeartHandshake,
+  Activity,
+  Bone,
+  Spline,
+  Cookie,
+  SlidersHorizontal,
+  FileText,
 } from 'lucide-react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
@@ -52,6 +60,9 @@ import { VisualEditor } from './components/VisualEditor';
 import { FaqSection } from './components/FaqSection';
 import { PrivacyAndCookiesPage } from './components/PrivacyAndCookiesPage';
 import { CookieConsentBanner } from './components/CookieConsentBanner';
+import { IntroVideoOverlay } from './components/IntroVideoOverlay';
+import { ClinicGoogleMap } from './components/ClinicGoogleMap';
+import { SimulatorGallery } from './components/SimulatorGallery';
 import {
   COOKIE_CONSENT_EVENT,
   getSavedCookiePreferences,
@@ -68,13 +79,14 @@ import {
 } from './lib/siteContent';
 
 const DOCTOR_BANNER_IMAGE = '/assets/aistudio/banner_dr_maranhas_dc31b387.png';
+const DOCTOR_AVATAR_IMAGE = '/assets/aistudio/WhatsApp_Image_2026-12-28_at_18.04.36_32c4db0c.jpeg';
 const FACEBOOK_URL = 'https://www.facebook.com/joseroberto.maranhasbrandao';
 
 const SERVICE_IMAGES: Record<ServiceId, string> = {
-  consultation: '/src/assets/images/service_consultation_1798638605577.jpg',
-  knee: '/src/assets/images/service_knee_joint_1798638605497.jpg',
-  fracture: '/src/assets/images/service_fracture_trauma_1798638607189.jpg',
-  spine: '/src/assets/images/service_spine_posture_1798638608497.jpg',
+  consultation: '/src/assets/images/svc_img_consultation_1798660189507.jpg',
+  knee: '/src/assets/images/svc_img_knee_1798660189412.jpg',
+  fracture: '/src/assets/images/svc_img_fracture_1798660190441.jpg',
+  spine: '/src/assets/images/svc_img_spine_1798660188897.jpg',
 };
 
 const VALID_ROUTES: RoutePath[] = [
@@ -333,9 +345,10 @@ function PageBreadcrumb({
             e.preventDefault();
             onHome();
           }}
-          className="hover:text-[#087E8B] font-medium transition-colors"
+          className="inline-flex items-center gap-1.5 hover:text-[#087E8B] font-medium transition-colors"
         >
-          {homeLabel}
+          <Home className="w-3.5 h-3.5 shrink-0" strokeWidth={1.65} aria-hidden="true" />
+          <span>{homeLabel}</span>
         </a>
         <ChevronRight className="w-3.5 h-3.5 opacity-50" />
         <span className="font-semibold text-[#0B3954] dark:text-white">{currentLabel}</span>
@@ -346,9 +359,12 @@ function PageBreadcrumb({
 
 function ClinicApp() {
   const [route, setRoute] = useState<RoutePath>(() => parseRoute(window.location.pathname));
-  const [lang, setLang] = useState<Language>(() =>
-    getInitialStorage<Language>('mr_lang', 'pt')
-  );
+  const [lang, setLang] = useState<Language>(() => {
+    const saved = getInitialStorage<string>('mr_lang', 'pt');
+    return saved === 'pt' || saved === 'en' || saved === 'es' || saved === 'fr'
+      ? saved
+      : 'pt';
+  });
   const [themeMode, setThemeMode] = useState<ThemeMode>(() =>
     getInitialStorage<ThemeMode>('mr_theme_v2', 'light')
   );
@@ -364,6 +380,7 @@ function ClinicApp() {
   const [gestureEnabled, setGestureEnabled] = useState<boolean>(true);
 
   const [user, setUser] = useState<User | null>(null);
+  const [introOpen, setIntroOpen] = useState<boolean>(true);
   const [adminOpen, setAdminOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [cookieSettingsOpen, setCookieSettingsOpen] = useState(false);
@@ -371,6 +388,7 @@ function ClinicApp() {
     const saved = getSavedCookiePreferences();
     return saved ? saved.externalMedia : true;
   });
+  const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
   const [activeServiceModal, setActiveServiceModal] = useState<ServiceId | null>(null);
   const [preselectedService, setPreselectedService] = useState<ServiceId | null>(null);
   const [updateAvailable, setUpdateAvailable] = useState<{
@@ -532,7 +550,7 @@ function ClinicApp() {
   // Resolved effective content (published/draft overrides merged cleanly over i18n defaults)
   const ov = siteContent.overrides;
   const effectiveBannerUrl = sanitizeHref(ov.bannerImageUrl) || DOCTOR_BANNER_IMAGE;
-  const effectivePortraitUrl = sanitizeHref(ov.heroPortraitUrl) || DOCTOR_BANNER_IMAGE;
+  const effectivePortraitUrl = sanitizeHref(ov.heroPortraitUrl) || DOCTOR_AVATAR_IMAGE;
   const effectiveWhatsappUrl = sanitizeHref(ov.whatsappUrl) || WHATSAPP_URL;
   const effectiveInstagramUrl = sanitizeHref(ov.instagramUrl) || INSTAGRAM_URL;
   const effectiveFacebookUrl = sanitizeHref(ov.facebookUrl) || FACEBOOK_URL;
@@ -591,6 +609,15 @@ function ClinicApp() {
     };
     window.addEventListener(COOKIE_CONSENT_EVENT, onConsentUpdate);
     return () => window.removeEventListener(COOKIE_CONSENT_EVENT, onConsentUpdate);
+  }, []);
+
+  // Listen for Google Maps Platform quota / auth exhaustion events
+  useEffect(() => {
+    const onQuotaExceeded = () => {
+      setMapsQuotaExceeded(true);
+    };
+    window.addEventListener('gmp-quota-exceeded', onQuotaExceeded);
+    return () => window.removeEventListener('gmp-quota-exceeded', onQuotaExceeded);
   }, []);
 
   // Light-first Dark Mode sync (manual override or Auto)
@@ -672,8 +699,17 @@ function ClinicApp() {
       }
     }
     checkUpdates();
+    const interval = window.setInterval(checkUpdates, 300000);
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        void checkUpdates();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
     return () => {
       active = false;
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, []);
 
@@ -748,6 +784,23 @@ function ClinicApp() {
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
+      {mapsQuotaExceeded && (
+        <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
+          <span>
+            Google Maps Platform quota reached. If you are the app owner, visit{' '}
+            <a
+              href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline font-semibold text-amber-950 hover:text-amber-800"
+            >
+              maps developer site
+            </a>{' '}
+            for instructions to update your account.
+          </span>
+        </div>
+      )}
+
       <Header
         t={t}
         lang={lang}
@@ -775,11 +828,12 @@ function ClinicApp() {
               <div className="max-w-[1200px] mx-auto px-5 md:px-8 pt-6 pb-14 md:pt-8 md:pb-20">
                 {/* Country Flags Bar */}
                 <div className="flex items-center justify-between gap-4 mb-8">
-                  <div className="flex items-center gap-3 text-xs font-semibold tracking-[0.12em] uppercase text-[#0B3954] dark:text-[#D4B46A]">
+                  <div className="flex items-center gap-2.5 text-xs font-semibold tracking-[0.12em] uppercase text-[#0B3954] dark:text-[#D4B46A]">
                     <span
                       className="hidden sm:inline-block w-8 h-px bg-[#B89242]"
                       aria-hidden="true"
                     />
+                    <Stethoscope className="w-3.5 h-3.5 text-[#087E8B] dark:text-[#D4B46A] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                     <span>{ov.heroKicker || t.hero.kicker}</span>
                   </div>
 
@@ -816,9 +870,14 @@ function ClinicApp() {
                           {ov.heroTitleEmphasis || t.hero.titleEmphasis}
                         </span>
                       </h1>
-                      <p className="text-sm sm:text-base text-[#1F2937]/80 dark:text-[#CBD9E4] leading-relaxed max-w-xl">
-                        {ov.heroSubtitle || t.hero.subtitle}
-                      </p>
+                      <div className="flex items-start gap-2.5 text-sm sm:text-base text-[#1F2937]/80 dark:text-[#CBD9E4] leading-relaxed max-w-xl">
+                        <HeartHandshake
+                          className="w-4 h-4 text-[#087E8B] dark:text-[#D4B46A] shrink-0 mt-1"
+                          strokeWidth={1.65}
+                          aria-hidden="true"
+                        />
+                        <p>{ov.heroSubtitle || t.hero.subtitle}</p>
+                      </div>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -827,6 +886,7 @@ function ClinicApp() {
                         onClick={() => navigate('/agendamento')}
                         className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-[#087E8B] hover:bg-[#06636E] text-white text-sm font-semibold transition-colors shadow-sm whitespace-nowrap cursor-pointer"
                       >
+                        <Calendar className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                         {ov.heroPrimaryCta || t.hero.primaryCta}
                         <ArrowRight className="w-4 h-4" />
                       </button>
@@ -835,7 +895,7 @@ function ClinicApp() {
                         onClick={() => navigate('/sobre/tour-360')}
                         className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-white dark:bg-white/10 hover:bg-[#F4F9FC] dark:hover:bg-white/15 text-[#0B3954] dark:text-white border border-[#0B3954]/15 dark:border-white/15 text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer"
                       >
-                        <Compass className="w-4 h-4 text-[#087E8B] dark:text-[#D4B46A]" />
+                        <Play className="w-4 h-4 text-[#087E8B] dark:text-[#D4B46A]" />
                         {ov.heroSecondaryCta || t.hero.secondaryCta}
                       </button>
                     </div>
@@ -875,9 +935,9 @@ function ClinicApp() {
                     <div className="h-full min-h-[320px] lg:min-h-[460px] rounded-2xl overflow-hidden border border-[#0B3954]/10 dark:border-white/15 bg-[#BFD7EA]/30 shadow-md relative">
                       <img
                         src={effectivePortraitUrl}
-                        alt="Dr. José Roberto Maranhas Júnior analisando modelo anatômico do joelho"
+                        alt="Dr. José Roberto Maranhas Júnior — Ortopedista e Traumatologista"
                         referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover object-[58%_14%]"
+                        className="w-full h-full object-cover object-[50%_20%]"
                       />
                       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#0B3954]/65 via-[#0B3954]/20 to-transparent" />
                       <div className="absolute bottom-5 left-5 right-5 text-white">
@@ -913,7 +973,7 @@ function ClinicApp() {
                     },
                     {
                       route: '/sobre/tour-360' as RoutePath,
-                      icon: Compass,
+                      icon: Play,
                       title: t.nav.aboutTour,
                       desc: t.tour.stations.reception.desc,
                     },
@@ -977,14 +1037,18 @@ function ClinicApp() {
             />
             <section className="py-16 md:py-20 bg-white dark:bg-[#0B1E2D]">
               <div className="max-w-[1200px] mx-auto px-5 md:px-8">
-                <div className="max-w-2xl mb-12">
+                <div className="max-w-2xl mb-12 space-y-3">
+                  <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase text-[#087E8B] dark:text-[#D4B46A]">
+                    <Stethoscope className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                    <span>{t.nav.services}</span>
+                  </p>
                   <h1 className="text-3xl md:text-5xl font-bold tracking-tight text-[#0B3954] dark:text-white leading-tight text-balance">
                     {t.services.heading}{' '}
                     <span className="text-[#087E8B] dark:text-[#BFD7EA]">
                       {t.services.headingAccent}
                     </span>
                   </h1>
-                  <p className="mt-3 text-sm md:text-base text-[#1F2937]/75 dark:text-[#CBD9E4] leading-relaxed">
+                  <p className="text-sm md:text-base text-[#1F2937]/75 dark:text-[#CBD9E4] leading-relaxed">
                     {t.services.subheading}
                   </p>
                 </div>
@@ -992,6 +1056,14 @@ function ClinicApp() {
                 <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
                   {serviceList.map((id) => {
                     const svc = t.services.items[id];
+                    const SvcIcon =
+                      id === 'consultation'
+                        ? Stethoscope
+                        : id === 'knee'
+                          ? Activity
+                          : id === 'fracture'
+                            ? Bone
+                            : Spline;
                     return (
                       <button
                         key={id}
@@ -1009,8 +1081,13 @@ function ClinicApp() {
                         </div>
                         <div className="flex-1 flex flex-col justify-between p-5 space-y-3">
                           <div className="space-y-1.5">
-                            <h2 className="text-base font-semibold text-[#0B3954] dark:text-white leading-snug">
-                              {svc.title}
+                            <h2 className="inline-flex items-start gap-2 text-base font-semibold text-[#0B3954] dark:text-white leading-snug">
+                              <SvcIcon
+                                className="w-4 h-4 text-[#087E8B] dark:text-[#D4B46A] shrink-0 mt-1"
+                                strokeWidth={1.65}
+                                aria-hidden="true"
+                              />
+                              <span>{svc.title}</span>
                             </h2>
                             <p className="text-xs text-[#1F2937]/75 dark:text-[#CBD9E4] leading-relaxed">
                               {svc.short}
@@ -1027,6 +1104,13 @@ function ClinicApp() {
                 </div>
               </div>
             </section>
+
+            <SimulatorGallery
+              lang={lang}
+              onChangeLang={setLang}
+              onBookConsultation={() => navigate('/agendamento')}
+              externalMediaAllowed={externalMediaAllowed}
+            />
           </>
         )}
 
@@ -1062,7 +1146,12 @@ function ClinicApp() {
               currentLabel={t.nav.aboutLocations}
               onHome={() => navigate('/')}
             />
-            <WhereIPracticePage lang={lang} t={t} onNavigate={navigate} />
+            <WhereIPracticePage
+              lang={lang}
+              t={t}
+              onNavigate={navigate}
+              externalMediaAllowed={externalMediaAllowed}
+            />
           </>
         )}
 
@@ -1111,11 +1200,12 @@ function ClinicApp() {
               onHome={() => navigate('/')}
             />
             <section className="py-16 md:py-20 bg-[#F4F9FC] dark:bg-[#072638] min-h-[65vh]">
-              <div className="max-w-[1200px] mx-auto px-5 md:px-8">
+              <div className="max-w-[1200px] mx-auto px-5 md:px-8 space-y-12">
                 <div className="grid lg:grid-cols-12 gap-10 items-center">
                   <div className="lg:col-span-5 space-y-4">
-                    <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#087E8B] dark:text-[#D4B46A]">
-                      {t.contact.kicker}
+                    <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase text-[#087E8B] dark:text-[#D4B46A]">
+                      <PhoneCall className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      <span>{t.contact.kicker}</span>
                     </p>
                     <h1 className="font-display text-3xl md:text-5xl font-semibold text-[#0B3954] dark:text-white leading-tight">
                       {t.contact.title}
@@ -1148,6 +1238,7 @@ function ClinicApp() {
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-white dark:bg-white/10 border border-[#0B3954]/15 dark:border-white/15 text-[#0B3954] dark:text-white text-sm font-semibold hover:border-[#087E8B] transition-colors"
                       >
+                        <Building2 className="w-4 h-4 text-[#087E8B] dark:text-[#D4B46A]" strokeWidth={1.65} aria-hidden="true" />
                         {t.contact.cmrbLink}
                         <ExternalLink className="w-4 h-4" />
                       </a>
@@ -1211,6 +1302,13 @@ function ClinicApp() {
                     </div>
                   </div>
                 </div>
+
+                <ClinicGoogleMap
+                  lang={lang}
+                  variant="contact"
+                  defaultLocation="cmrb"
+                  externalMediaAllowed={externalMediaAllowed}
+                />
               </div>
             </section>
           </>
@@ -1272,8 +1370,9 @@ function ClinicApp() {
             >
               <BrandLogo className="h-9 sm:h-10" />
             </a>
-            <p className="text-[#1F2937]/65 dark:text-[#BFD7EA]/80 text-center md:text-left">
-              {t.footer.disclaimer}
+            <p className="inline-flex items-start gap-2 text-[#1F2937]/65 dark:text-[#BFD7EA]/80 text-center md:text-left">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#087E8B] dark:text-[#D4B46A] shrink-0 mt-0.5 hidden md:inline" strokeWidth={1.65} aria-hidden="true" />
+              <span>{t.footer.disclaimer}</span>
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-5">
@@ -1326,34 +1425,55 @@ function ClinicApp() {
             </button>
           </div>
         </div>
-        <div className="max-w-[1200px] mx-auto px-5 md:px-8 mt-5 pt-4 border-t border-[#0B3954]/8 dark:border-white/10 flex flex-wrap items-center justify-center md:justify-end gap-x-5 gap-y-2 text-[11px] text-[#1F2937]/65 dark:text-[#BFD7EA]/75">
-          <a
-            href="/privacidade"
-            onClick={(e) => {
-              e.preventDefault();
-              navigate('/privacidade');
-            }}
-            className="hover:text-[#087E8B] dark:hover:text-[#D4B46A] transition-colors font-medium"
-          >
-            Política de Privacidade
-          </a>
-          <a
-            href="/cookies"
-            onClick={(e) => {
-              e.preventDefault();
-              navigate('/cookies');
-            }}
-            className="hover:text-[#087E8B] dark:hover:text-[#D4B46A] transition-colors font-medium"
-          >
-            Política de Cookies
-          </a>
-          <button
-            type="button"
-            onClick={() => setCookieSettingsOpen(true)}
-            className="hover:text-[#087E8B] dark:hover:text-[#D4B46A] transition-colors font-medium cursor-pointer"
-          >
-            Preferências de Cookies
-          </button>
+        <div className="max-w-[1200px] mx-auto px-5 md:px-8 mt-5 pt-4 border-t border-[#0B3954]/8 dark:border-white/10 flex flex-col sm:flex-row flex-wrap items-center justify-between gap-x-5 gap-y-2 text-[11px] text-[#1F2937]/65 dark:text-[#BFD7EA]/75">
+          <p className="inline-flex items-center gap-1.5">
+            <span>Feito com</span>
+            <span className="text-[#087E8B] dark:text-[#14B8A6] text-xs leading-none" aria-label="amor">
+              &#x2661;
+            </span>
+            <span>por</span>
+            <a
+              href="https://abautos.ai.studio/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#0B3954] dark:text-white hover:text-[#087E8B] dark:hover:text-[#14B8A6] transition-colors underline underline-offset-2"
+            >
+              Abautos AI
+            </a>
+          </p>
+
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            <a
+              href="/privacidade"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate('/privacidade');
+              }}
+              className="inline-flex items-center gap-1.5 hover:text-[#087E8B] dark:hover:text-[#D4B46A] transition-colors font-medium"
+            >
+              <ShieldCheck className="w-3.5 h-3.5 text-[#087E8B] dark:text-[#D4B46A]" strokeWidth={1.65} aria-hidden="true" />
+              <span>Política de Privacidade</span>
+            </a>
+            <a
+              href="/cookies"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate('/cookies');
+              }}
+              className="inline-flex items-center gap-1.5 hover:text-[#087E8B] dark:hover:text-[#D4B46A] transition-colors font-medium"
+            >
+              <Cookie className="w-3.5 h-3.5 text-[#087E8B] dark:text-[#D4B46A]" strokeWidth={1.65} aria-hidden="true" />
+              <span>Política de Cookies</span>
+            </a>
+            <button
+              type="button"
+              onClick={() => setCookieSettingsOpen(true)}
+              className="inline-flex items-center gap-1.5 hover:text-[#087E8B] dark:hover:text-[#D4B46A] transition-colors font-medium cursor-pointer"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#087E8B] dark:text-[#D4B46A]" strokeWidth={1.65} aria-hidden="true" />
+              <span>Preferências de Cookies</span>
+            </button>
+          </div>
         </div>
       </footer>
 
@@ -1390,9 +1510,10 @@ function ClinicApp() {
               </h3>
             </div>
             <div className="p-6 space-y-4">
-              <p className="text-sm text-[#1F2937]/85 dark:text-[#CBD9E4] leading-relaxed">
-                {t.services.items[activeServiceModal].description}
-              </p>
+              <div className="flex items-start gap-2.5 text-sm text-[#1F2937]/85 dark:text-[#CBD9E4] leading-relaxed">
+                <FileText className="w-4 h-4 text-[#087E8B] dark:text-[#D4B46A] shrink-0 mt-1" strokeWidth={1.65} aria-hidden="true" />
+                <p>{t.services.items[activeServiceModal].description}</p>
+              </div>
               <ul className="space-y-2">
                 {t.services.items[activeServiceModal].highlights.map((hl) => (
                   <li
@@ -1498,15 +1619,25 @@ function ClinicApp() {
       />
 
       {/* LGPD Cookie Consent Banner & Preferences Modal */}
-      <CookieConsentBanner
-        lang={lang}
-        forceOpen={cookieSettingsOpen}
-        onClose={() => setCookieSettingsOpen(false)}
-        onNavigate={(r) => {
-          setCookieSettingsOpen(false);
-          navigate(r);
-        }}
-      />
+      {!introOpen && (
+        <CookieConsentBanner
+          lang={lang}
+          forceOpen={cookieSettingsOpen}
+          onClose={() => setCookieSettingsOpen(false)}
+          onNavigate={(r) => {
+            setCookieSettingsOpen(false);
+            navigate(r);
+          }}
+        />
+      )}
+
+      {/* Fullscreen Intro Video Loading Splash */}
+      {introOpen && !editorActive && (
+        <IntroVideoOverlay
+          lang={lang}
+          onDismiss={() => setIntroOpen(false)}
+        />
+      )}
     </div>
   );
 }

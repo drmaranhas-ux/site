@@ -1,24 +1,104 @@
+import { useState, useEffect } from 'react';
 import {
   ArrowRight,
   Award,
+  BadgeCheck,
   Building2,
-  Compass,
+  Calendar,
+  CalendarDays,
+  Camera,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Video,
   ExternalLink,
-  FolderOpen,
   GraduationCap,
+  History,
   MapPin,
+  Quote,
   ShieldCheck,
   Stethoscope,
   Trophy,
+  UserRound,
   Users,
+  X,
 } from 'lucide-react';
 import type { Language, Translations } from '../lib/i18n';
-import { CMRB_SITE_URL, TEAM_DRIVE_URL } from '../lib/schedule';
+import { CMRB_SITE_URL } from '../lib/schedule';
 import type { RoutePath } from './Header';
+import { ClinicGoogleMap } from './ClinicGoogleMap';
 
-const DOCTOR_IMAGE = '/assets/aistudio/banner_dr_maranhas_dc31b387.png';
+const DOCTOR_IMAGE = '/assets/aistudio/WhatsApp_Image_2026-12-28_at_18.04.36_32c4db0c.jpeg';
 const TUPI_ARTICLE_URL =
   'https://carlosferreirajf.blogspot.com/2018/02/dr-maranhas-uma-vida-profissional.html';
+
+interface GalleryPhoto {
+  src: string;
+  position: string;
+  caption: Record<Language, string>;
+}
+
+const GALLERY_PHOTOS: GalleryPhoto[] = [
+  {
+    src: '/assets/aistudio/WhatsApp_Image_2026-12-28_at_18.04.36_32c4db0c.jpeg',
+    position: 'object-[50%_20%]',
+    caption: {
+      pt: 'Dr. José Roberto Maranhas Brandão — Ortopedia e Traumatologia',
+      en: 'Dr. José Roberto Maranhas Brandão — Orthopedics & Traumatology',
+      es: 'Dr. José Roberto Maranhas Brandão — Ortopedia y Traumatología',
+      fr: 'Dr José Roberto Maranhas Brandão — Orthopédie et Traumatologie',
+    },
+  },
+  {
+    src: '/assets/aistudio/WhatsApp_Image_2026-12-21_at_23.06.30_62155214.jpeg',
+    position: 'object-[50%_18%]',
+    caption: {
+      pt: 'Atendimento no consultório com modelos anatômicos ortopédicos',
+      en: 'In-office consultation with orthopedic anatomical models',
+      es: 'Atención en consultorio con modelos anatómicos ortopédicos',
+      fr: 'Consultation au cabinet avec des modèles anatomiques orthopédiques',
+    },
+  },
+  {
+    src: '/assets/aistudio/WhatsApp_Image_2026-12-21_at_23.06.26__2__85dbefab.jpeg',
+    position: 'object-[45%_18%]',
+    caption: {
+      pt: 'Explicação clara sobre lesões e cirurgia do joelho',
+      en: 'Clear guidance on knee injuries and surgery',
+      es: 'Explicación clara sobre lesiones y cirugía de rodilla',
+      fr: 'Explication claire sur les lésions et la chirurgie du genou',
+    },
+  },
+  {
+    src: '/assets/aistudio/WhatsApp_Image_2026-12-21_at_23.06.27__1__82621e4e.jpeg',
+    position: 'object-[50%_18%]',
+    caption: {
+      pt: 'Avaliação detalhada da articulação do joelho em consulta',
+      en: 'Detailed knee joint assessment during consultation',
+      es: 'Evaluación detallada de la articulación de la rodilla',
+      fr: 'Évaluation détaillée de l’articulation du genou',
+    },
+  },
+];
+
+const GALLERY_HEADING: Record<Language, { title: string; subtitle: string }> = {
+  pt: {
+    title: 'Galeria e acervo profissional',
+    subtitle: 'Registros do consultório e do atendimento especializado em Ortopedia e Traumatologia. Clique em uma foto para ampliar.',
+  },
+  en: {
+    title: 'Professional photo gallery',
+    subtitle: 'Photos from the clinic and orthopedic practice. Click any photo to enlarge.',
+  },
+  es: {
+    title: 'Galería profesional',
+    subtitle: 'Imágenes del consultorio y atención ortopédica. Haga clic en una foto para ampliar.',
+  },
+  fr: {
+    title: 'Galerie professionnelle',
+    subtitle: 'Photos du cabinet et de la pratique orthopédique. Cliquez sur une photo pour l’agrandir.',
+  },
+};
 
 const TUPI_LINK_LABEL: Record<Language, string> = {
   pt: 'Ler matéria sobre a trajetória no Tupi',
@@ -96,7 +176,7 @@ const ABOUT_CONTENT: Record<Language, AboutContent> = {
       'Cirurgia do joelho, videoartroscopia, medicina esportiva e acompanhamento ortopédico e traumatológico focado em mobilidade, segurança e cuidado humano.',
     driveCta: 'Galeria e acervo profissional',
     expKicker: 'Medicina, futebol e liderança',
-    expTitle: '40 Anos de Experiência',
+    expTitle: '+40 Anos de Experiência',
     expSubtitle: 'Experiências clínicas, esportivas e institucionais que marcam mais de quatro décadas de carreira.',
     tupiTitle: '32 anos no Tupi Football Club',
     tupiLead:
@@ -135,8 +215,8 @@ const ABOUT_CONTENT: Record<Language, AboutContent> = {
     locRefTitle: 'Histórico institucional em Juiz de Fora',
     locRefBody:
       'Ao longo da carreira, o Dr. José Roberto Maranhas Brandão também teve registros institucionais ligados ao HU-UFJF (residência médica em Ortopedia), ao Hospital Monte Sinai e à rede de saúde de Juiz de Fora. Confirme horários e convênios vigentes diretamente com o consultório.',
-    tourBtn: 'Tour 360º Virtual',
-    expBtn: '40 Anos de Experiência',
+    tourBtn: 'Tour em Vídeo',
+    expBtn: '+40 Anos de Experiência',
     locBtn: 'Onde Atuo',
   },
   en: {
@@ -163,7 +243,7 @@ const ABOUT_CONTENT: Record<Language, AboutContent> = {
       'Knee surgery, videoarthroscopy, sports medicine, and patient-centered orthopedic and trauma care.',
     driveCta: 'Professional gallery',
     expKicker: 'Medicine, football & leadership',
-    expTitle: '40 Years of Experience',
+    expTitle: '+40 Years of Experience',
     expSubtitle: 'Clinical, sports, and institutional milestones spanning more than four decades.',
     tupiTitle: '32 years at Tupi Football Club',
     tupiLead:
@@ -202,8 +282,8 @@ const ABOUT_CONTENT: Record<Language, AboutContent> = {
     locRefTitle: 'Institutional history in Juiz de Fora',
     locRefBody:
       'Throughout his career, Dr. Maranhas has also been associated with HU-UFJF (Orthopedics residency), Hospital Monte Sinai, and public healthcare in Juiz de Fora. Please confirm current schedules and insurance plans directly with the office.',
-    tourBtn: '360º Virtual Tour',
-    expBtn: '40 Years of Experience',
+    tourBtn: 'Video Tour',
+    expBtn: '+40 Years of Experience',
     locBtn: 'Where I Practice',
   },
   es: {
@@ -229,7 +309,7 @@ const ABOUT_CONTENT: Record<Language, AboutContent> = {
     areaBody: 'Cirugía de rodilla, videoartroscopia, medicina deportiva y cuidado traumatológico.',
     driveCta: 'Galería profesional',
     expKicker: 'Medicina, fútbol y liderazgo',
-    expTitle: '40 Años de Experiencia',
+    expTitle: '+40 Años de Experiencia',
     expSubtitle: 'Hitos clínicos, deportivos e institucionales a lo largo de más de cuatro décadas.',
     tupiTitle: '32 años en el Tupi Football Club',
     tupiLead:
@@ -267,8 +347,8 @@ const ABOUT_CONTENT: Record<Language, AboutContent> = {
     locRefTitle: 'Vínculos institucionales históricos',
     locRefBody:
       'Registros ligados al HU-UFJF, Hospital Monte Sinai y red pública de Juiz de Fora. Confirme horarios y convenios vigentes con el consultorio.',
-    tourBtn: 'Tour Virtual 360º',
-    expBtn: '40 Años de Experiencia',
+    tourBtn: 'Tour en Video',
+    expBtn: '+40 Años de Experiencia',
     locBtn: 'Dónde Atiendo',
   },
   fr: {
@@ -294,7 +374,7 @@ const ABOUT_CONTENT: Record<Language, AboutContent> = {
     areaBody: 'Chirurgie du genou, vidéo-arthroscopie, médecine du sport et traumatologie.',
     driveCta: 'Galerie professionnelle',
     expKicker: 'Médecine, football et leadership',
-    expTitle: '40 Ans d’Expérience',
+    expTitle: '+40 Ans d’Expérience',
     expSubtitle: 'Jalons cliniques, sportifs et institutionnels sur plus de quatre décennies.',
     tupiTitle: '32 ans au Tupi Football Club',
     tupiLead:
@@ -330,8 +410,8 @@ const ABOUT_CONTENT: Record<Language, AboutContent> = {
     locRefTitle: 'Parcours institutionnel à Juiz de Fora',
     locRefBody:
       'Liens institutionnels documentés avec le HU-UFJF, l’Hôpital Monte Sinai et le réseau public. Confirmez les horaires directement auprès du cabinet.',
-    tourBtn: 'Visite 360º',
-    expBtn: '40 Ans d’Expérience',
+    tourBtn: 'Visite en Vidéo',
+    expBtn: '+40 Ans d’Expérience',
     locBtn: 'Où J’exerce',
   },
 };
@@ -346,27 +426,56 @@ export function WhoAmIPage({
   onNavigate: (route: RoutePath) => void;
 }) {
   const c = ABOUT_CONTENT[lang] ?? ABOUT_CONTENT.pt;
+  const gCopy = GALLERY_HEADING[lang] ?? GALLERY_HEADING.pt;
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (lightboxIdx === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxIdx(null);
+      else if (e.key === 'ArrowRight')
+        setLightboxIdx((prev) => (prev === null ? null : (prev + 1) % GALLERY_PHOTOS.length));
+      else if (e.key === 'ArrowLeft')
+        setLightboxIdx((prev) =>
+          prev === null ? null : (prev - 1 + GALLERY_PHOTOS.length) % GALLERY_PHOTOS.length
+        );
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightboxIdx]);
 
   return (
     <section className="py-14 md:py-20 bg-white dark:bg-[#081520]">
       <div className="max-w-[1200px] mx-auto px-5 md:px-8 space-y-12">
         <div className="grid lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-7 space-y-5">
-            <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#B89242]">
-              {c.kicker}
+            <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase text-[#B89242]">
+              <UserRound className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span>{c.kicker}</span>
             </p>
             <h1 className="font-display text-3xl md:text-5xl font-semibold text-[#0B3954] dark:text-white leading-tight text-balance">
               {c.whoTitle}
             </h1>
-            <p className="text-xs sm:text-sm font-semibold text-[#087E8B] dark:text-[#D4B46A]">
-              {c.whoSubtitle}
+            <p className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#087E8B] dark:text-[#D4B46A]">
+              <BadgeCheck className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span>{c.whoSubtitle}</span>
             </p>
-            <p className="text-sm md:text-base text-[#1F2937]/80 dark:text-[#CBD9E4] leading-relaxed">
-              {c.bioP1}
-            </p>
-            <p className="text-sm md:text-base text-[#1F2937]/80 dark:text-[#CBD9E4] leading-relaxed">
-              {c.bioP2}
-            </p>
+            <div className="flex items-start gap-3 text-sm md:text-base text-[#1F2937]/80 dark:text-[#CBD9E4] leading-relaxed">
+              <GraduationCap
+                className="w-4 h-4 text-[#087E8B] dark:text-[#D4B46A] shrink-0 mt-1"
+                strokeWidth={1.65}
+                aria-hidden="true"
+              />
+              <p>{c.bioP1}</p>
+            </div>
+            <div className="flex items-start gap-3 text-sm md:text-base text-[#1F2937]/80 dark:text-[#CBD9E4] leading-relaxed">
+              <Award
+                className="w-4 h-4 text-[#087E8B] dark:text-[#D4B46A] shrink-0 mt-1"
+                strokeWidth={1.65}
+                aria-hidden="true"
+              />
+              <p>{c.bioP2}</p>
+            </div>
 
             <div className="pt-2 flex flex-wrap gap-3">
               <button
@@ -374,14 +483,16 @@ export function WhoAmIPage({
                 onClick={() => onNavigate('/sobre/experiencia')}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#087E8B] hover:bg-[#06636E] text-white text-sm font-semibold transition-colors cursor-pointer"
               >
+                <Award className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                 {c.expBtn}
                 <ArrowRight className="w-4 h-4" />
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('/sobre/locais')}
-                className="px-5 py-2.5 rounded-lg border border-[#0B3954]/20 dark:border-white/20 text-[#0B3954] dark:text-white text-sm font-semibold hover:border-[#087E8B] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg border border-[#0B3954]/20 dark:border-white/20 text-[#0B3954] dark:text-white text-sm font-semibold hover:border-[#087E8B] transition-colors cursor-pointer"
               >
+                <MapPin className="w-4 h-4 text-[#087E8B] dark:text-[#D4B46A]" strokeWidth={1.65} aria-hidden="true" />
                 {c.locBtn}
               </button>
               <button
@@ -389,24 +500,25 @@ export function WhoAmIPage({
                 onClick={() => onNavigate('/sobre/tour-360')}
                 className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg border border-[#0B3954]/15 dark:border-white/15 text-[#087E8B] dark:text-[#BFD7EA] text-sm font-semibold hover:border-[#087E8B] transition-colors cursor-pointer"
               >
-                <Compass className="w-4 h-4" />
+                <Video className="w-4 h-4" strokeWidth={1.65} aria-hidden="true" />
                 {c.tourBtn}
               </button>
             </div>
           </div>
 
           <div className="lg:col-span-5 space-y-4">
-            <div className="rounded-2xl overflow-hidden border border-[#0B3954]/10 dark:border-white/15 bg-[#00A8B5] aspect-[4/3] shadow-sm">
+            <div className="rounded-2xl overflow-hidden border border-[#0B3954]/10 dark:border-white/15 bg-[#E8F2F8] aspect-square max-h-[420px] w-full shadow-sm">
               <img
                 src={DOCTOR_IMAGE}
                 alt={c.whoTitle}
                 referrerPolicy="no-referrer"
-                className="w-full h-full object-cover object-[56%_14%]"
+                className="w-full h-full object-cover object-[50%_20%]"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="bg-[#0B3954] text-white rounded-xl p-5">
+                <GraduationCap className="w-4 h-4 text-[#D4B46A] mb-2" strokeWidth={1.65} aria-hidden="true" />
                 <p className="font-display text-3xl font-bold tabular-nums leading-none">
                   {c.metric1Value}
                 </p>
@@ -418,6 +530,7 @@ export function WhoAmIPage({
                 rel="noopener noreferrer"
                 className="group bg-[#F4F9FC] dark:bg-[#0F2333] border border-[#0B3954]/10 dark:border-white/10 hover:border-[#087E8B] text-[#0B3954] dark:text-white rounded-xl p-5 transition-colors block"
               >
+                <Trophy className="w-4 h-4 text-[#087E8B] dark:text-[#D4B46A] mb-2" strokeWidth={1.65} aria-hidden="true" />
                 <p className="font-display text-3xl font-bold tabular-nums leading-none text-[#087E8B] dark:text-[#D4B46A]">
                   {c.metric2Value}
                 </p>
@@ -435,6 +548,7 @@ export function WhoAmIPage({
 
         {/* Highlight Quote Band */}
         <div className="rounded-2xl bg-[#0B3954] text-white px-7 py-8 md:px-12 md:py-10 text-center">
+          <Quote className="w-6 h-6 mx-auto mb-3 text-[#D4B46A]/85" strokeWidth={1.5} aria-hidden="true" />
           <p className="font-display text-2xl sm:text-3xl font-semibold leading-snug text-balance">
             {c.quote}
           </p>
@@ -468,28 +582,114 @@ export function WhoAmIPage({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-[#0B3954]/10 dark:border-white/10">
-          <a
-            href={TEAM_DRIVE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-xs font-semibold text-[#087E8B] dark:text-[#D4B46A] hover:underline"
-          >
-            <FolderOpen className="w-4 h-4" />
-            {c.driveCta}
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
+        {/* Inline Photo Gallery (replaces external link) */}
+        <div className="space-y-5 pt-4 border-t border-[#0B3954]/10 dark:border-white/10">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="space-y-1">
+              <h2 className="inline-flex items-center gap-2.5 font-display text-2xl sm:text-3xl font-semibold text-[#0B3954] dark:text-white">
+                <Camera className="w-5 h-5 text-[#087E8B] dark:text-[#D4B46A] shrink-0" strokeWidth={1.65} aria-hidden="true" />
+                <span>{gCopy.title}</span>
+              </h2>
+              <p className="text-xs sm:text-sm text-[#1F2937]/70 dark:text-[#BFD7EA]">
+                {gCopy.subtitle}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('/agendamento')}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#087E8B] hover:bg-[#06636E] text-white text-xs font-semibold cursor-pointer self-start sm:self-auto shrink-0"
+            >
+              <Calendar className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+              {t.nav.bookCta}
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
 
-          <button
-            type="button"
-            onClick={() => onNavigate('/agendamento')}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#087E8B] hover:bg-[#06636E] text-white text-xs font-semibold cursor-pointer"
-          >
-            {t.nav.bookCta}
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {GALLERY_PHOTOS.map((photo, idx) => (
+              <button
+                key={photo.src}
+                type="button"
+                onClick={() => setLightboxIdx(idx)}
+                aria-label={photo.caption[lang] ?? photo.caption.pt}
+                className="group relative rounded-2xl overflow-hidden border border-[#0B3954]/10 dark:border-white/10 bg-[#F4F9FC] dark:bg-[#0F2333] aspect-[4/5] text-left shadow-sm hover:shadow-md hover:border-[#087E8B] transition-all cursor-pointer"
+              >
+                <img
+                  src={photo.src}
+                  alt={photo.caption[lang] ?? photo.caption.pt}
+                  referrerPolicy="no-referrer"
+                  className={`w-full h-full object-cover ${photo.position} transition-transform duration-500 group-hover:scale-105`}
+                />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0B3954]/80 via-[#0B3954]/30 to-transparent" />
+                <p className="absolute bottom-3 left-3 right-3 text-[11px] sm:text-xs font-medium text-white leading-snug line-clamp-2">
+                  {photo.caption[lang] ?? photo.caption.pt}
+                </p>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
+
+      {/* Lightbox Modal */}
+      {lightboxIdx !== null && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={GALLERY_PHOTOS[lightboxIdx].caption[lang] ?? GALLERY_PHOTOS[lightboxIdx].caption.pt}
+          onClick={() => setLightboxIdx(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 sm:p-6"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-w-3xl w-full flex flex-col items-center gap-3"
+          >
+            <button
+              type="button"
+              onClick={() => setLightboxIdx(null)}
+              aria-label="Fechar foto"
+              className="absolute -top-12 right-0 p-2 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="relative w-full max-h-[78vh] flex items-center justify-center">
+              <button
+                type="button"
+                onClick={() =>
+                  setLightboxIdx((lightboxIdx - 1 + GALLERY_PHOTOS.length) % GALLERY_PHOTOS.length)
+                }
+                aria-label="Foto anterior"
+                className="absolute left-2 sm:left-3 z-10 p-2 rounded-full bg-white/90 hover:bg-white text-[#0B3954] shadow-md cursor-pointer"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+
+              <img
+                src={GALLERY_PHOTOS[lightboxIdx].src}
+                alt={GALLERY_PHOTOS[lightboxIdx].caption[lang] ?? GALLERY_PHOTOS[lightboxIdx].caption.pt}
+                referrerPolicy="no-referrer"
+                className="max-h-[78vh] w-auto max-w-full rounded-2xl object-contain shadow-2xl"
+              />
+
+              <button
+                type="button"
+                onClick={() => setLightboxIdx((lightboxIdx + 1) % GALLERY_PHOTOS.length)}
+                aria-label="Próxima foto"
+                className="absolute right-2 sm:right-3 z-10 p-2 rounded-full bg-white/90 hover:bg-white text-[#0B3954] shadow-md cursor-pointer"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </div>
+
+            <p className="text-xs sm:text-sm text-white/90 text-center font-medium">
+              {GALLERY_PHOTOS[lightboxIdx].caption[lang] ?? GALLERY_PHOTOS[lightboxIdx].caption.pt}{' '}
+              <span className="text-white/60 tabular-nums">
+                ({lightboxIdx + 1}/{GALLERY_PHOTOS.length})
+              </span>
+            </p>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
@@ -510,14 +710,16 @@ export function ExperiencePage({
       <div className="max-w-[1200px] mx-auto px-5 md:px-8 space-y-14">
         {/* Header */}
         <div className="max-w-3xl space-y-3">
-          <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#B89242]">
-            {c.expKicker}
+          <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase text-[#B89242]">
+            <Trophy className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <span>{c.expKicker}</span>
           </p>
           <h1 className="font-display text-3xl md:text-5xl font-semibold text-[#0B3954] dark:text-white leading-tight">
             {c.expTitle}
           </h1>
-          <p className="text-sm md:text-base text-[#1F2937]/75 dark:text-[#CBD9E4] leading-relaxed">
-            {c.expSubtitle}
+          <p className="inline-flex items-start gap-2.5 text-sm md:text-base text-[#1F2937]/75 dark:text-[#CBD9E4] leading-relaxed">
+            <Clock className="w-4 h-4 text-[#087E8B] dark:text-[#D4B46A] shrink-0 mt-1" strokeWidth={1.65} aria-hidden="true" />
+            <span>{c.expSubtitle}</span>
           </p>
         </div>
 
@@ -601,8 +803,9 @@ export function ExperiencePage({
         {/* Timeline 1976 - 2026 */}
         <div className="space-y-6">
           <div className="border-b border-[#B89242]/50 pb-4">
-            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#0B3954] dark:text-white">
-              {c.timelineTitle}
+            <h2 className="inline-flex items-center gap-2.5 font-display text-2xl sm:text-3xl font-semibold text-[#0B3954] dark:text-white">
+              <History className="w-5 h-5 text-[#087E8B] dark:text-[#D4B46A] shrink-0" strokeWidth={1.65} aria-hidden="true" />
+              <span>{c.timelineTitle}</span>
             </h2>
             <p className="text-xs sm:text-sm text-[#1F2937]/70 dark:text-[#BFD7EA] mt-1">
               {c.timelineSubtitle}
@@ -615,8 +818,9 @@ export function ExperiencePage({
                 key={item.year}
                 className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-8 py-4 border-l-4 border-[#B89242] pl-5"
               >
-                <span className="text-sm font-bold text-[#0B3954] dark:text-[#D4B46A] tabular-nums w-28 shrink-0">
-                  {item.year}
+                <span className="inline-flex items-center gap-2 text-sm font-bold text-[#0B3954] dark:text-[#D4B46A] tabular-nums w-32 shrink-0">
+                  <CalendarDays className="w-3.5 h-3.5 text-[#087E8B] dark:text-[#D4B46A] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <span>{item.year}</span>
                 </span>
                 <p className="text-sm text-[#1F2937]/85 dark:text-[#E5EDF2]">
                   {item.text}{' '}
@@ -643,14 +847,16 @@ export function ExperiencePage({
             onClick={() => onNavigate('/agendamento')}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#087E8B] hover:bg-[#06636E] text-white text-sm font-semibold cursor-pointer"
           >
+            <Calendar className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
             {t.nav.bookCta}
             <ArrowRight className="w-4 h-4" />
           </button>
           <button
             type="button"
             onClick={() => onNavigate('/sobre/locais')}
-            className="px-5 py-2.5 rounded-lg border border-[#0B3954]/20 dark:border-white/20 text-[#0B3954] dark:text-white text-sm font-semibold hover:border-[#087E8B] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg border border-[#0B3954]/20 dark:border-white/20 text-[#0B3954] dark:text-white text-sm font-semibold hover:border-[#087E8B] transition-colors cursor-pointer"
           >
+            <MapPin className="w-4 h-4 text-[#087E8B] dark:text-[#D4B46A]" strokeWidth={1.65} aria-hidden="true" />
             {c.locBtn}
           </button>
         </div>
@@ -663,10 +869,12 @@ export function WhereIPracticePage({
   lang,
   t,
   onNavigate,
+  externalMediaAllowed = true,
 }: {
   lang: Language;
   t: Translations;
   onNavigate: (route: RoutePath) => void;
+  externalMediaAllowed?: boolean;
 }) {
   const c = ABOUT_CONTENT[lang] ?? ABOUT_CONTENT.pt;
 
@@ -674,8 +882,9 @@ export function WhereIPracticePage({
     <section className="py-14 md:py-20 bg-white dark:bg-[#081520]">
       <div className="max-w-[1200px] mx-auto px-5 md:px-8 space-y-10">
         <div className="max-w-2xl space-y-2">
-          <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#B89242]">
-            {c.kicker}
+          <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase text-[#B89242]">
+            <MapPin className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <span>{c.kicker}</span>
           </p>
           <h1 className="font-display text-3xl md:text-5xl font-semibold text-[#0B3954] dark:text-white">
             {c.locTitle}
@@ -701,8 +910,9 @@ export function WhereIPracticePage({
               <span>{t.about.cmrbAddress}</span>
             </p>
             <div className="pt-3 border-t border-[#0B3954]/10 dark:border-white/10 text-xs text-[#1F2937]/80 dark:text-[#E5EDF2] space-y-1 tabular-nums">
-              <p className="font-semibold text-[#087E8B] dark:text-[#D4B46A]">
-                {t.about.cmrbHoursTitle}
+              <p className="inline-flex items-center gap-1.5 font-semibold text-[#087E8B] dark:text-[#D4B46A]">
+                <Clock className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <span>{t.about.cmrbHoursTitle}</span>
               </p>
               <p>{t.booking.mon}</p>
               <p>{t.booking.tueThu}</p>
@@ -712,8 +922,9 @@ export function WhereIPracticePage({
               <button
                 type="button"
                 onClick={() => onNavigate('/agendamento')}
-                className="px-4 py-2 rounded-lg bg-[#087E8B] text-white text-xs font-semibold hover:bg-[#06636E] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#087E8B] text-white text-xs font-semibold hover:bg-[#06636E] cursor-pointer"
               >
+                <Calendar className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                 {t.nav.bookCta}
               </button>
               <button
@@ -721,7 +932,7 @@ export function WhereIPracticePage({
                 onClick={() => onNavigate('/sobre/tour-360')}
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#087E8B] dark:text-[#D4B46A] hover:underline cursor-pointer"
               >
-                <Compass className="w-3.5 h-3.5" />
+                <Video className="w-3.5 h-3.5" />
                 {c.tourBtn}
               </button>
               <a
@@ -757,21 +968,31 @@ export function WhereIPracticePage({
           </div>
         </div>
 
+        <ClinicGoogleMap
+          lang={lang}
+          variant="locations"
+          defaultLocation="cmrb"
+          externalMediaAllowed={externalMediaAllowed}
+        />
+
         <div className="rounded-2xl bg-[#F4F9FC] dark:bg-[#0F2333] border border-[#0B3954]/10 dark:border-white/10 p-6 md:p-7 space-y-2">
-          <h3 className="text-sm font-semibold text-[#0B3954] dark:text-white">
-            {c.locRefTitle}
+          <h3 className="inline-flex items-center gap-2 text-sm font-semibold text-[#0B3954] dark:text-white">
+            <Building2 className="w-4 h-4 text-[#087E8B] dark:text-[#D4B46A] shrink-0" strokeWidth={1.65} aria-hidden="true" />
+            <span>{c.locRefTitle}</span>
           </h3>
           <p className="text-xs sm:text-sm text-[#1F2937]/75 dark:text-[#CBD9E4] leading-relaxed">
             {c.locRefBody}
           </p>
         </div>
 
-        <div className="rounded-2xl overflow-hidden border border-[#0B3954]/10 h-64 md:h-80">
-          <img
-            src="/src/assets/images/clinic_tour_reception_1798638607268.jpg"
-            alt="Recepção Centro Médico Rio Branco"
-            referrerPolicy="no-referrer"
-            className="w-full h-full object-cover"
+        <div className="rounded-2xl overflow-hidden border border-[#0B3954]/12 dark:border-white/15 bg-[#061826] h-[380px] sm:h-[460px] md:h-[520px] shadow-sm">
+          <iframe
+            src="https://player.cloudinary.com/embed/?cloud_name=rzeemx3b&public_id=WhatsApp_Video_2026-12-28_at_18.21.51"
+            title={t.tour.title}
+            className="w-full h-full border-0 block"
+            allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+            allowFullScreen
+            loading="lazy"
           />
         </div>
       </div>

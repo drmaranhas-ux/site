@@ -1,5 +1,12 @@
 import { useState } from 'react';
-import { ArrowRight, ChevronDown } from 'lucide-react';
+import {
+  ArrowRight,
+  Calendar,
+  ChevronDown,
+  HelpCircle,
+  Info,
+  MessageCircleQuestion,
+} from 'lucide-react';
 import type { Language } from '../lib/i18n';
 import type { RoutePath } from './Header';
 
@@ -197,10 +204,11 @@ export function FaqSection({
     >
       <div className="max-w-[960px] mx-auto px-5 md:px-8 space-y-10">
         <div className="text-center max-w-2xl mx-auto space-y-2.5">
-          <p className="inline-flex items-center gap-2.5 text-xs font-semibold tracking-[0.14em] uppercase text-[#087E8B] dark:text-[#D4B46A]">
-            <span className="w-6 h-px bg-[#B89242]" aria-hidden="true" />
+          <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase text-[#087E8B] dark:text-[#D4B46A]">
+            <span className="w-5 h-px bg-[#B89242]" aria-hidden="true" />
+            <HelpCircle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             {copy.kicker}
-            <span className="w-6 h-px bg-[#B89242]" aria-hidden="true" />
+            <span className="w-5 h-px bg-[#B89242]" aria-hidden="true" />
           </p>
           <h2
             id="faq-heading"
@@ -236,8 +244,13 @@ export function FaqSection({
                   onClick={() => setOpenIndex(isOpen ? null : idx)}
                   className="w-full flex items-center justify-between gap-4 px-5 sm:px-6 py-4 sm:py-5 text-left cursor-pointer"
                 >
-                  <span className="text-sm sm:text-base font-semibold text-[#0B3954] dark:text-white leading-snug">
-                    {item.q}
+                  <span className="inline-flex items-start gap-3 text-sm sm:text-base font-semibold text-[#0B3954] dark:text-white leading-snug">
+                    <HelpCircle
+                      className="w-4 h-4 text-[#087E8B] dark:text-[#D4B46A] shrink-0 mt-0.5"
+                      strokeWidth={1.65}
+                      aria-hidden="true"
+                    />
+                    <span>{item.q}</span>
                   </span>
                   <ChevronDown
                     className={`w-5 h-5 text-[#087E8B] dark:text-[#D4B46A] shrink-0 transition-transform duration-200 ${
@@ -251,9 +264,14 @@ export function FaqSection({
                     id={panelId}
                     role="region"
                     aria-labelledby={btnId}
-                    className="px-5 sm:px-6 pb-5 pt-0.5 text-sm text-[#1F2937]/80 dark:text-[#CBD9E4] leading-relaxed border-t border-[#0B3954]/6 dark:border-white/5"
+                    className="px-5 sm:px-6 pb-5 pt-2.5 text-sm text-[#1F2937]/80 dark:text-[#CBD9E4] leading-relaxed border-t border-[#0B3954]/6 dark:border-white/5 flex items-start gap-3"
                   >
-                    {item.a}
+                    <Info
+                      className="w-4 h-4 text-[#087E8B]/80 dark:text-[#D4B46A]/80 shrink-0 mt-1"
+                      strokeWidth={1.65}
+                      aria-hidden="true"
+                    />
+                    <span>{item.a}</span>
                   </div>
                 )}
               </div>
@@ -262,8 +280,13 @@ export function FaqSection({
         </div>
 
         <div className="rounded-2xl bg-white dark:bg-[#0F2333] border border-[#0B3954]/10 dark:border-white/10 px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <p className="text-sm font-medium text-[#0B3954] dark:text-white">
-            {copy.ctaText}
+          <p className="inline-flex items-start gap-2.5 text-sm font-medium text-[#0B3954] dark:text-white">
+            <MessageCircleQuestion
+              className="w-4 h-4 text-[#087E8B] dark:text-[#D4B46A] shrink-0 mt-0.5"
+              strokeWidth={1.65}
+              aria-hidden="true"
+            />
+            <span>{copy.ctaText}</span>
           </p>
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <button
@@ -271,6 +294,7 @@ export function FaqSection({
               onClick={() => onNavigate('/agendamento')}
               className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#087E8B] hover:bg-[#06636E] text-white text-xs font-semibold transition-colors cursor-pointer"
             >
+              <Calendar className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
               {copy.ctaBook}
               <ArrowRight className="w-3.5 h-3.5" />
             </button>

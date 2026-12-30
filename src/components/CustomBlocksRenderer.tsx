@@ -2,9 +2,13 @@ import {
   ArrowDown,
   ArrowRight,
   ArrowUp,
+  Bookmark,
   Copy,
   Eye,
   EyeOff,
+  FileText,
+  Layers,
+  Megaphone,
   Pencil,
   Trash2,
 } from 'lucide-react';
@@ -208,9 +212,10 @@ export function CustomBlocksRenderer({
                   <div className="max-w-3xl space-y-3">
                     {block.subtitle && (
                       <p
-                        className={`text-xs font-semibold tracking-[0.14em] uppercase ${subtitleColor}`}
+                        className={`inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase ${subtitleColor}`}
                       >
-                        {block.subtitle}
+                        <FileText className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                        <span>{block.subtitle}</span>
                       </p>
                     )}
                     <h2
@@ -238,9 +243,10 @@ export function CustomBlocksRenderer({
                     <div className="max-w-2xl space-y-2">
                       {block.subtitle && (
                         <p
-                          className={`text-xs font-semibold tracking-[0.14em] uppercase ${subtitleColor}`}
+                          className={`inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase ${subtitleColor}`}
                         >
-                          {block.subtitle}
+                          <Megaphone className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                          <span>{block.subtitle}</span>
                         </p>
                       )}
                       <h2
@@ -283,9 +289,10 @@ export function CustomBlocksRenderer({
                     <div className="md:col-span-7 space-y-3">
                       {block.subtitle && (
                         <p
-                          className={`text-xs font-semibold tracking-[0.14em] uppercase ${subtitleColor}`}
+                          className={`inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase ${subtitleColor}`}
                         >
-                          {block.subtitle}
+                          <Bookmark className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                          <span>{block.subtitle}</span>
                         </p>
                       )}
                       <h2
@@ -314,9 +321,10 @@ export function CustomBlocksRenderer({
                     <div className="max-w-2xl space-y-1.5">
                       {block.subtitle && (
                         <p
-                          className={`text-xs font-semibold tracking-[0.14em] uppercase ${subtitleColor}`}
+                          className={`inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase ${subtitleColor}`}
                         >
-                          {block.subtitle}
+                          <Layers className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                          <span>{block.subtitle}</span>
                         </p>
                       )}
                       <h2
@@ -335,8 +343,13 @@ export function CustomBlocksRenderer({
                               : 'bg-white dark:bg-[#0B1E2D] border-[#0B3954]/10 dark:border-white/10'
                           }`}
                         >
-                          <h3 className={`text-base font-semibold mb-1.5 ${headingColor}`}>
-                            {item.title}
+                          <h3 className={`inline-flex items-center gap-2 text-base font-semibold mb-1.5 ${headingColor}`}>
+                            <Bookmark
+                              className={`w-4 h-4 shrink-0 ${subtitleColor}`}
+                              strokeWidth={1.65}
+                              aria-hidden="true"
+                            />
+                            <span>{item.title}</span>
                           </h3>
                           <p className={`text-sm leading-relaxed ${bodyColor}`}>{item.desc}</p>
                         </div>

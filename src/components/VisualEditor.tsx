@@ -31,9 +31,9 @@ import type { RoutePath } from './Header';
 const PAGE_LABELS: Record<RoutePath, string> = {
   '/': 'Início (Home)',
   '/sobre/quem-sou': 'Sobre · Quem Sou?',
-  '/sobre/experiencia': 'Sobre · 40 Anos de Experiência',
+  '/sobre/experiencia': 'Sobre · +40 Anos de Experiência',
   '/sobre/locais': 'Sobre · Onde Atuo',
-  '/sobre/tour-360': 'Tour 360º Virtual',
+  '/sobre/tour-360': 'Tour em Vídeo',
   '/servicos': 'Serviços',
   '/agendamento': 'Agendamento',
   '/depoimentos': 'Depoimentos',
@@ -739,7 +739,7 @@ export function VisualEditor({
                   <input
                     type="text"
                     value={content.overrides.heroPortraitUrl || ''}
-                    placeholder="/assets/aistudio/banner_dr_maranhas_dc31b387.png"
+                    placeholder="/assets/aistudio/WhatsApp_Image_2026-12-28_at_18.04.36_32c4db0c.jpeg"
                     onChange={(e) => updateOverride('heroPortraitUrl', e.target.value)}
                     className={inputClass}
                   />

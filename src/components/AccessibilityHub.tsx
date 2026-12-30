@@ -67,6 +67,41 @@ const LIBRAS_PHRASES = [
   { term: 'Obrigado(a)', hint: 'Mão aberta partindo da testa ou queixo para frente com expressão acolhedora.' },
 ];
 
+const UPDATE_POPUP_COPY: Record<
+  Language,
+  {
+    laterBtn: string;
+    defaultMsg: string;
+    reopenTitle: string;
+    versionLabel: string;
+  }
+> = {
+  pt: {
+    laterBtn: 'Depois',
+    defaultMsg: 'Uma nova versão do site está pronta com atualizações e melhorias.',
+    reopenTitle: 'Nova versão disponível — Clique para ver detalhes',
+    versionLabel: 'Versão',
+  },
+  en: {
+    laterBtn: 'Later',
+    defaultMsg: 'A new version of the site is ready with updates and improvements.',
+    reopenTitle: 'New version available — Click to view details',
+    versionLabel: 'Version',
+  },
+  es: {
+    laterBtn: 'Más tarde',
+    defaultMsg: 'Una nueva versión del sitio está lista con actualizaciones y mejoras.',
+    reopenTitle: 'Nueva versión disponible — Clic para ver detalles',
+    versionLabel: 'Versión',
+  },
+  fr: {
+    laterBtn: 'Plus tard',
+    defaultMsg: 'Une nouvelle version du site est prête avec des améliorations.',
+    reopenTitle: 'Nouvelle version disponible — Cliquer pour voir les détails',
+    versionLabel: 'Version',
+  },
+};
+
 export function AccessibilityHub({
   t,
   lang,
@@ -87,11 +122,13 @@ export function AccessibilityHub({
 }: AccessibilityHubProps) {
   const [panelOpen, setPanelOpen] = useState(false);
   const [librasOpen, setLibrasOpen] = useState(false);
+  const [updatePopupOpen, setUpdatePopupOpen] = useState(true);
   const [scrollPct, setScrollPct] = useState(0);
   const [listening, setListening] = useState(false);
   const [voiceToast, setVoiceToast] = useState('');
   const [reading, setReading] = useState(false);
   const [vlibrasRequested, setVlibrasRequested] = useState(false);
+  const updateCopy = UPDATE_POPUP_COPY[lang] ?? UPDATE_POPUP_COPY.pt;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -198,35 +235,97 @@ export function AccessibilityHub({
 
   return (
     <>
-      {/* Update Available Floating Arrow Icon */}
+      {/* Update Available Symbol + Popup Notice */}
       {updateAvailable && (
-        <button
-          type="button"
-          onClick={onApplyUpdate}
-          title={updateAvailable.message || t.a11y.updateAvailable}
-          className="fixed top-20 right-4 z-40 inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#B89242] hover:bg-[#9F7C32] text-white text-xs font-semibold shadow-lg transition-transform hover:scale-105 cursor-pointer"
-        >
-          <RefreshCw className="w-3.5 h-3.5" />
-          <span>{t.a11y.updateBtn}</span>
-        </button>
+        updatePopupOpen ? (
+          <div
+            role="status"
+            aria-live="polite"
+            className="fixed top-28 right-4 z-50 w-[calc(100vw-2rem)] max-w-xs bg-white dark:bg-[#0B1E2D] border border-[#087E8B]/30 dark:border-[#14B8A6]/35 rounded-2xl shadow-2xl p-4 space-y-3"
+          >
+            <div className="flex items-start gap-3">
+              <div className="relative w-10 h-10 rounded-xl bg-[#087E8B]/12 dark:bg-[#14B8A6]/15 text-[#087E8B] dark:text-[#14B8A6] flex items-center justify-center shrink-0">
+                <RefreshCw className="w-5 h-5" strokeWidth={1.85} aria-hidden="true" />
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#B89242] ring-2 ring-white dark:ring-[#0B1E2D]"
+                />
+              </div>
+
+              <div className="flex-1 min-w-0 space-y-1">
+                <div className="flex items-start justify-between gap-2">
+                  <h4 className="text-xs font-bold text-[#0B3954] dark:text-white leading-snug">
+                    {t.a11y.updateAvailable}
+                  </h4>
+                  <button
+                    type="button"
+                    onClick={() => setUpdatePopupOpen(false)}
+                    aria-label={updateCopy.laterBtn}
+                    className="p-1 -m-1 rounded-md text-[#1F2937]/50 dark:text-[#CBD9E4]/60 hover:text-[#0B3954] dark:hover:text-white hover:bg-[#0B3954]/5 dark:hover:bg-white/10 cursor-pointer shrink-0"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                <p className="text-[11px] font-semibold text-[#087E8B] dark:text-[#14B8A6] tabular-nums">
+                  {updateCopy.versionLabel} {updateAvailable.version}
+                </p>
+                <p className="text-xs text-[#1F2937]/80 dark:text-[#CBD9E4] leading-relaxed">
+                  {updateAvailable.message || updateCopy.defaultMsg}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#0B3954]/10 dark:border-white/10">
+              <button
+                type="button"
+                onClick={() => setUpdatePopupOpen(false)}
+                className="px-3 py-1.5 rounded-lg text-xs font-medium text-[#1F2937]/75 dark:text-[#CBD9E4] hover:bg-[#0B3954]/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+              >
+                {updateCopy.laterBtn}
+              </button>
+              <button
+                type="button"
+                onClick={onApplyUpdate}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#087E8B] hover:bg-[#06636E] text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer"
+              >
+                <RefreshCw className="w-3.5 h-3.5" strokeWidth={1.85} aria-hidden="true" />
+                <span>{t.a11y.updateBtn}</span>
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setUpdatePopupOpen(true)}
+            title={updateCopy.reopenTitle}
+            aria-label={updateCopy.reopenTitle}
+            className="fixed top-28 right-4 z-50 w-11 h-11 rounded-full bg-[#087E8B] hover:bg-[#06636E] text-white shadow-xl border border-white/25 flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
+          >
+            <RefreshCw className="w-5 h-5" strokeWidth={1.85} aria-hidden="true" />
+            <span
+              aria-hidden="true"
+              className="absolute top-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-[#B89242] ring-2 ring-[#087E8B]"
+            />
+          </button>
+        )
       )}
 
       {/* Voice Toast Feedback */}
       {voiceToast && (
-        <div className="fixed bottom-24 left-5 z-50 px-3.5 py-2 rounded-xl bg-[#0B3954] text-white text-xs font-medium shadow-lg border border-white/15">
+        <div className="fixed bottom-[148px] right-[76px] z-50 px-3.5 py-2 rounded-xl bg-[#0B3954] text-white text-xs font-medium shadow-lg border border-white/15 max-w-[240px]">
           {voiceToast}
         </div>
       )}
 
-      {/* Bottom-Left Compact Accessibility & Back-to-Top Dock */}
-      <div className="fixed bottom-5 left-5 z-40 flex items-end gap-2.5">
+      {/* Right-Edge Vertical Dock: Accessibility & Microphone Aligned Directly Above WhatsApp */}
+      <div className="fixed bottom-[140px] right-5 z-40 flex flex-col items-center gap-3">
         {/* Accessibility Drawer Trigger */}
         <button
           type="button"
           onClick={() => setPanelOpen((v) => !v)}
           aria-label={t.a11y.buttonLabel}
           title={t.a11y.buttonLabel}
-          className="w-11 h-11 rounded-full bg-white dark:bg-[#0F2333] border border-[#0B3954]/20 dark:border-white/20 text-[#0B3954] dark:text-[#BFD7EA] shadow-md hover:border-[#087E8B] flex items-center justify-center transition-colors cursor-pointer"
+          className="w-12 h-12 rounded-full bg-white dark:bg-[#0F2333] border border-[#0B3954]/20 dark:border-white/20 text-[#0B3954] dark:text-[#BFD7EA] shadow-lg hover:border-[#087E8B] flex items-center justify-center transition-all hover:scale-105 cursor-pointer"
         >
           <Accessibility className="w-5 h-5" />
         </button>
@@ -237,57 +336,57 @@ export function AccessibilityHub({
           onClick={toggleVoiceNav}
           aria-label={t.a11y.voiceNavBtn}
           title={t.a11y.voiceNavBtn}
-          className={`w-11 h-11 rounded-full border shadow-md flex items-center justify-center transition-colors cursor-pointer ${
+          className={`w-12 h-12 rounded-full border shadow-lg flex items-center justify-center transition-all hover:scale-105 cursor-pointer ${
             listening
               ? 'bg-red-600 border-red-600 text-white'
               : 'bg-white dark:bg-[#0F2333] border-[#0B3954]/20 dark:border-white/20 text-[#0B3954] dark:text-[#BFD7EA] hover:border-[#087E8B]'
           }`}
         >
-          {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+          {listening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
         </button>
-
-        {/* Scroll-to-Top with Circular Percentage Progress */}
-        {scrollPct > 4 && (
-          <button
-            type="button"
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            aria-label={`${t.a11y.scrollTop} (${scrollPct}%)`}
-            title={`${t.a11y.scrollTop} (${scrollPct}%)`}
-            className="relative w-12 h-12 rounded-full bg-white dark:bg-[#0F2333] shadow-md flex items-center justify-center text-[#0B3954] dark:text-white transition-transform hover:scale-105 cursor-pointer"
-          >
-            <svg className="absolute inset-0 -rotate-90 w-12 h-12" viewBox="0 0 48 48">
-              <circle
-                cx="24"
-                cy="24"
-                r={radius}
-                fill="none"
-                stroke="currentColor"
-                strokeOpacity="0.14"
-                strokeWidth="3"
-              />
-              <circle
-                cx="24"
-                cy="24"
-                r={radius}
-                fill="none"
-                stroke="#087E8B"
-                strokeWidth="3"
-                strokeLinecap="round"
-                strokeDasharray={circumference}
-                strokeDashoffset={dashOffset}
-              />
-            </svg>
-            <span className="relative flex flex-col items-center leading-none">
-              <ArrowUp className="w-3.5 h-3.5" />
-              <span className="text-[9px] font-bold tabular-nums">{scrollPct}%</span>
-            </span>
-          </button>
-        )}
       </div>
 
-      {/* Accessibility Popover Panel */}
+      {/* Bottom-Left Scroll-to-Top with Circular Percentage Progress */}
+      {scrollPct > 4 && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label={`${t.a11y.scrollTop} (${scrollPct}%)`}
+          title={`${t.a11y.scrollTop} (${scrollPct}%)`}
+          className="fixed bottom-5 left-5 z-40 w-12 h-12 rounded-full bg-white dark:bg-[#0F2333] shadow-md flex items-center justify-center text-[#0B3954] dark:text-white transition-transform hover:scale-105 cursor-pointer"
+        >
+          <svg className="absolute inset-0 -rotate-90 w-12 h-12" viewBox="0 0 48 48">
+            <circle
+              cx="24"
+              cy="24"
+              r={radius}
+              fill="none"
+              stroke="currentColor"
+              strokeOpacity="0.14"
+              strokeWidth="3"
+            />
+            <circle
+              cx="24"
+              cy="24"
+              r={radius}
+              fill="none"
+              stroke="#087E8B"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeDasharray={circumference}
+              strokeDashoffset={dashOffset}
+            />
+          </svg>
+          <span className="relative flex flex-col items-center leading-none">
+            <ArrowUp className="w-3.5 h-3.5" />
+            <span className="text-[9px] font-bold tabular-nums">{scrollPct}%</span>
+          </span>
+        </button>
+      )}
+
+      {/* Accessibility Popover Panel (opens beside the right-edge dock) */}
       {panelOpen && (
-        <div className="fixed bottom-20 left-5 z-50 w-[calc(100vw-2.5rem)] max-w-[330px] bg-white dark:bg-[#0B1E2D] border border-[#0B3954]/15 dark:border-white/15 rounded-2xl shadow-2xl p-5 space-y-4 max-h-[75vh] overflow-y-auto">
+        <div className="fixed bottom-5 right-[76px] z-50 w-[calc(100vw-6rem)] max-w-[330px] bg-white dark:bg-[#0B1E2D] border border-[#0B3954]/15 dark:border-white/15 rounded-2xl shadow-2xl p-5 space-y-4 max-h-[75vh] overflow-y-auto">
           <div className="flex items-center justify-between pb-2.5 border-b border-[#0B3954]/10 dark:border-white/10">
             <h3 className="text-sm font-semibold text-[#0B3954] dark:text-white">
               {t.a11y.panelTitle}

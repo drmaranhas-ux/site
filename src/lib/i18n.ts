@@ -121,6 +121,7 @@ export interface Translations {
     tueThu: string;
     wedFri: string;
     weekendNote: string;
+    cmrbAvailabilityNote: string;
     formTitle: string;
     nameLabel: string;
     namePlaceholder: string;
@@ -262,9 +263,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       home: 'INÍCIO',
       about: 'SOBRE',
       aboutStory: 'Quem Sou?',
-      aboutTeam: '40 Anos de Experiência',
+      aboutTeam: '+40 Anos de Experiência',
       aboutLocations: 'Onde Atuo',
-      aboutTour: 'Tour 360º Virtual',
+      aboutTour: 'Tour em Vídeo',
       services: 'SERVIÇOS',
       testimonials: 'DEPOIMENTOS',
       contact: 'CONTATO',
@@ -278,7 +279,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       subtitle:
         'Atendimento especializado com o Dr. José Roberto Maranhas Júnior no Centro Médico Rio Branco, em Juiz de Fora. Diagnóstico criterioso, foco na preservação articular e recuperação da sua mobilidade.',
       primaryCta: 'Agendar Consulta Online',
-      secondaryCta: 'Explorar Tour 360º',
+      secondaryCta: 'Assistir Tour em Vídeo',
       pillar1Title: 'Diagnóstico Preciso',
       pillar1Desc: 'Avaliação clínica minuciosa integrada a exames de imagem.',
       pillar2Title: 'Tratamento Personalizado',
@@ -384,10 +385,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         'Para urgências, traumas agudos ou quedas fora dos horários de consultório, procure o atendimento de pronto-socorro.',
     },
     tour: {
-      kicker: 'Experiência Imersiva',
-      title: 'Tour 360º Virtual da Clínica',
+      kicker: 'Apresentação em Vídeo',
+      title: 'Tour em Vídeo pela Clínica',
       subtitle:
-        'Arraste com o mouse, deslize com o dedo ou use as setas do teclado para explorar os ambientes antes da sua consulta.',
+        'Assista ao vídeo de apresentação e conheça os ambientes e a estrutura do consultório antes da sua consulta.',
       dragHint: 'Arraste para girar 360º',
       autoRotateOn: 'Pausar rotação',
       autoRotateOff: 'Rotação suave',
@@ -423,6 +424,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       wedFri: 'Quarta e Sexta: 10h às 12h',
       weekendNote:
         'Sábados, domingos e feriados: sem atendimento de consultório. Em caso de urgência, procure o plantão no Hospital Unimed.',
+      cmrbAvailabilityNote:
+        'Aguarde a confirmação: o Centro Médico Rio Branco (CMRB) receberá sua solicitação de agendamento para verificação da possibilidade de vagas remanescentes.',
       formTitle: 'Solicitar Horário',
       nameLabel: 'Nome completo',
       namePlaceholder: 'Ex.: Maria Aparecida Silva',
@@ -571,9 +574,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       home: 'HOME',
       about: 'ABOUT',
       aboutStory: 'Who Am I?',
-      aboutTeam: '40 Years of Experience',
+      aboutTeam: '+40 Years of Experience',
       aboutLocations: 'Where I Practice',
-      aboutTour: '360° Virtual Tour',
+      aboutTour: 'Video Tour',
       services: 'SERVICES',
       testimonials: 'TESTIMONIALS',
       contact: 'CONTACT',
@@ -587,7 +590,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       subtitle:
         'Specialized care by Dr. José Roberto Maranhas Júnior at Centro Médico Rio Branco in Juiz de Fora, Brazil. Careful diagnosis, joint preservation, and safe mobility recovery.',
       primaryCta: 'Book Online Now',
-      secondaryCta: 'Explore 360° Tour',
+      secondaryCta: 'Watch Clinic Video Tour',
       pillar1Title: 'Accurate Diagnosis',
       pillar1Desc: 'Thorough clinical assessment integrated with digital imaging.',
       pillar2Title: 'Personalized Care',
@@ -693,10 +696,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         'For acute trauma or emergencies outside office hours, please proceed to the emergency department.',
     },
     tour: {
-      kicker: 'Immersive Experience',
-      title: '360° Virtual Clinic Tour',
+      kicker: 'Clinic Video Presentation',
+      title: 'Clinic Video Tour',
       subtitle:
-        'Drag with your mouse, swipe on touch screens, or use arrow keys to explore our spaces before your visit.',
+        'Watch the presentation video to explore our welcoming spaces and structure before your visit.',
       dragHint: 'Drag to rotate 360°',
       autoRotateOn: 'Pause rotation',
       autoRotateOff: 'Auto rotate',
@@ -732,6 +735,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       wedFri: 'Wednesday & Friday: 10:00 – 12:00',
       weekendNote:
         'Weekends & holidays: closed for scheduled clinic visits. For emergencies, visit Hospital Unimed ER.',
+      cmrbAvailabilityNote:
+        'Please wait for confirmation: Centro Médico Rio Branco (CMRB) will receive your booking request to check for remaining slot availability.',
       formTitle: 'Request Time Slot',
       nameLabel: 'Full name',
       namePlaceholder: 'e.g. John Silva',
@@ -880,9 +885,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       home: 'INICIO',
       about: 'SOBRE',
       aboutStory: '¿Quién Soy?',
-      aboutTeam: '40 Años de Experiencia',
+      aboutTeam: '+40 Años de Experiencia',
       aboutLocations: 'Dónde Atiendo',
-      aboutTour: 'Tour 360º Virtual',
+      aboutTour: 'Tour en Video',
       services: 'SERVICIOS',
       testimonials: 'TESTIMONIOS',
       contact: 'CONTACTO',
@@ -896,7 +901,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       subtitle:
         'Atención especializada con el Dr. José Roberto Maranhas Júnior en el Centro Médico Rio Branco, Juiz de Fora. Diagnóstico preciso, preservación articular y recuperación de la movilidad.',
       primaryCta: 'Agendar Consulta Online',
-      secondaryCta: 'Explorar Tour 360º',
+      secondaryCta: 'Ver Tour en Video',
       pillar1Title: 'Diagnóstico Preciso',
       pillar1Desc: 'Evaluación clínica minuciosa integrada con imágenes.',
       pillar2Title: 'Tratamiento Personalizado',
@@ -998,9 +1003,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       unimedNote: 'Para emergencias fuera de horario de consultorio, acuda a urgencias.',
     },
     tour: {
-      kicker: 'Experiencia Inmersiva',
-      title: 'Tour 360º Virtual de la Clínica',
-      subtitle: 'Arrastre con el ratón o deslice con el dedo para recorrer los ambientes antes de su consulta.',
+      kicker: 'Presentación en Video',
+      title: 'Tour en Video de la Clínica',
+      subtitle: 'Vea el video de presentación para conocer los espacios y la estructura antes de su consulta.',
       dragHint: 'Arrastre para girar 360º',
       autoRotateOn: 'Pausar rotación',
       autoRotateOff: 'Rotación suave',
@@ -1022,6 +1027,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       tueThu: 'Martes y Jueves: 08:30 – 12:00',
       wedFri: 'Miércoles y Viernes: 10:00 – 12:00',
       weekendNote: 'Fines de semana y feriados: sin consultorio. Urgencias en Hospital Unimed.',
+      cmrbAvailabilityNote:
+        'Aguarde confirmación: el Centro Médico Rio Branco (CMRB) recibirá su solicitud para verificar la disponibilidad de cupos remanentes.',
       formTitle: 'Solicitar Horario',
       nameLabel: 'Nombre completo',
       namePlaceholder: 'Ej.: María Silva',
@@ -1162,9 +1169,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       home: 'ACCUEIL',
       about: 'À PROPOS',
       aboutStory: 'Qui Suis-je ?',
-      aboutTeam: '40 Ans d’Expérience',
+      aboutTeam: '+40 Ans d’Expérience',
       aboutLocations: 'Où J’exerce',
-      aboutTour: 'Visite 360°',
+      aboutTour: 'Visite en Vidéo',
       services: 'SERVICES',
       testimonials: 'TÉMOIGNAGES',
       contact: 'CONTACT',
@@ -1178,7 +1185,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       subtitle:
         'Suivi spécialisé par le Dr José Roberto Maranhas Júnior au Centro Médico Rio Branco à Juiz de Fora, Brésil. Diagnostic rigoureux et préservation de la mobilité.',
       primaryCta: 'Réserver en ligne',
-      secondaryCta: 'Explorer la visite 360°',
+      secondaryCta: 'Voir la visite en vidéo',
       pillar1Title: 'Diagnostic Précis',
       pillar1Desc: 'Évaluation clinique intégrée à l’imagerie médicale.',
       pillar2Title: 'Soin Personnalisé',
@@ -1280,9 +1287,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       unimedNote: 'En cas d’urgence hors horaires, rendez-vous aux urgences.',
     },
     tour: {
-      kicker: 'Expérience Immersive',
-      title: 'Visite Virtuelle 360° de la Clinique',
-      subtitle: 'Faites glisser avec la souris ou le doigt pour explorer les espaces avant votre rendez-vous.',
+      kicker: 'Présentation Vidéo',
+      title: 'Visite en Vidéo de la Clinique',
+      subtitle: 'Regardez la vidéo de présentation pour découvrir nos espaces avant votre rendez-vous.',
       dragHint: 'Glisser pour pivoter à 360°',
       autoRotateOn: 'Pause',
       autoRotateOff: 'Rotation douce',
@@ -1304,6 +1311,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       tueThu: 'Mardi et Jeudi : 08h30 – 12h00',
       wedFri: 'Mercredi et Vendredi : 10h00 – 12h00',
       weekendNote: 'Week-ends et fériés : cabinet fermé. Urgences à l’Hospital Unimed.',
+      cmrbAvailabilityNote:
+        'Veuillez patienter pour la confirmation : le Centro Médico Rio Branco (CMRB) recevra votre demande afin de vérifier la disponibilité des créneaux restants.',
       formTitle: 'Demander un créneau',
       nameLabel: 'Nom complet',
       namePlaceholder: 'Ex. : Claire Silva',

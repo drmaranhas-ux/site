@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ExternalLink } from 'lucide-react';
 import type { Language } from '../lib/i18n';
 
@@ -51,6 +51,7 @@ interface InstagramWidgetProps {
 
 export function InstagramWidget({ lang = 'pt', routeKey = '/' }: InstagramWidgetProps) {
   const [maxHeight, setMaxHeight] = useState<string>('1100px');
+  const embedHostRef = useRef<HTMLDivElement>(null);
   const copy = INSTAGRAM_COPY[lang] ?? INSTAGRAM_COPY.pt;
 
   useEffect(() => {
@@ -69,9 +70,64 @@ export function InstagramWidget({ lang = 'pt', routeKey = '/' }: InstagramWidget
     return () => window.removeEventListener('resize', updateMaxHeight);
   }, []);
 
+  // Isolate Instagram's DOM-mutating embed.js inside an unmanaged host node
+  // so React never throws NotFoundError (removeChild) during route transitions.
   useEffect(() => {
+    const host = embedHostRef.current;
+    if (!host) return;
+
+    const blockquote = document.createElement('blockquote');
+    blockquote.className = 'instagram-media';
+    blockquote.setAttribute('data-instgrm-permalink', INSTAGRAM_URL);
+    blockquote.setAttribute('data-instgrm-version', '14');
+    Object.assign(blockquote.style, {
+      background: '#FFF',
+      border: '0',
+      borderRadius: '12px',
+      boxShadow:
+        '0 0 1px 0 rgba(11,57,84,0.18), 0 8px 28px 0 rgba(11,57,84,0.08)',
+      margin: '1px',
+      maxWidth: '100%',
+      minWidth: '280px',
+      padding: '0',
+      width: 'calc(100% - 2px)',
+      maxHeight,
+    });
+
+    const link = document.createElement('a');
+    link.href = INSTAGRAM_URL;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.className =
+      'flex flex-col items-center justify-center gap-3 p-8 text-center text-[#0B3954] hover:text-[#087E8B] transition-colors';
+
+    const iconWrap = document.createElement('span');
+    iconWrap.className =
+      'w-12 h-12 rounded-2xl bg-[#F4F9FC] border border-[#0B3954]/10 flex items-center justify-center text-[#087E8B]';
+
+    const icon = document.createElement('i');
+    icon.className = 'bi bi-instagram text-2xl leading-none';
+    icon.setAttribute('aria-hidden', 'true');
+    iconWrap.appendChild(icon);
+
+    const label = document.createElement('span');
+    label.className = 'text-sm font-semibold';
+    label.textContent = copy.fallback;
+
+    const handle = document.createElement('span');
+    handle.className = 'text-xs text-[#1F2937]/65';
+    handle.textContent = 'instagram.com/maranhasjr';
+
+    link.append(iconWrap, label, handle);
+    blockquote.appendChild(link);
+    host.replaceChildren(blockquote);
+
     const processEmbeds = () => {
-      window.instgrm?.Embeds?.process();
+      try {
+        window.instgrm?.Embeds?.process();
+      } catch {
+        // Keep safe fallback card visible if embed script fails
+      }
     };
 
     const existing = document.querySelector<HTMLScriptElement>(
@@ -84,16 +140,19 @@ export function InstagramWidget({ lang = 'pt', routeKey = '/' }: InstagramWidget
       } else {
         existing.addEventListener('load', processEmbeds, { once: true });
       }
-      return;
+    } else {
+      const script = document.createElement('script');
+      script.src = 'https://www.instagram.com/embed.js';
+      script.async = true;
+      script.dataset.instagramEmbed = 'true';
+      script.addEventListener('load', processEmbeds, { once: true });
+      document.body.appendChild(script);
     }
 
-    const script = document.createElement('script');
-    script.src = 'https://www.instagram.com/embed.js';
-    script.async = true;
-    script.dataset.instagramEmbed = 'true';
-    script.addEventListener('load', processEmbeds, { once: true });
-    document.body.appendChild(script);
-  }, [routeKey]);
+    return () => {
+      host.replaceChildren();
+    };
+  }, [routeKey, maxHeight, copy.fallback]);
 
   return (
     <section
@@ -125,40 +184,10 @@ export function InstagramWidget({ lang = 'pt', routeKey = '/' }: InstagramWidget
         </div>
 
         <div className="flex justify-center items-center overflow-x-auto md:overflow-visible">
-          <div className="w-full md:w-[85%] lg:w-[90%] flex justify-center">
-            <blockquote
-              key={routeKey}
-              className="instagram-media"
-              data-instgrm-permalink={INSTAGRAM_URL}
-              data-instgrm-version="14"
-              style={{
-                background: '#FFF',
-                border: '0',
-                borderRadius: '12px',
-                boxShadow:
-                  '0 0 1px 0 rgba(11,57,84,0.18), 0 8px 28px 0 rgba(11,57,84,0.08)',
-                margin: '1px',
-                maxWidth: '100%',
-                minWidth: '280px',
-                padding: '0',
-                width: 'calc(100% - 2px)',
-                maxHeight,
-              }}
-            >
-              <a
-                href={INSTAGRAM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex flex-col items-center justify-center gap-3 p-8 text-center text-[#0B3954] hover:text-[#087E8B] transition-colors"
-              >
-                <span className="w-12 h-12 rounded-2xl bg-[#F4F9FC] border border-[#0B3954]/10 flex items-center justify-center text-[#087E8B]">
-                  <i className="bi bi-instagram text-2xl leading-none" aria-hidden="true" />
-                </span>
-                <span className="text-sm font-semibold">{copy.fallback}</span>
-                <span className="text-xs text-[#1F2937]/65">instagram.com/maranhasjr</span>
-              </a>
-            </blockquote>
-          </div>
+          <div
+            ref={embedHostRef}
+            className="w-full md:w-[85%] lg:w-[90%] flex justify-center"
+          />
         </div>
       </div>
     </section>

@@ -1,5 +1,18 @@
 import { useState, useEffect } from 'react';
-import { Calendar, Clock, CheckCircle2, AlertCircle } from 'lucide-react';
+import {
+  AlertCircle,
+  Calendar,
+  CalendarCheck,
+  CheckCircle2,
+  Clock,
+  FileText,
+  Info,
+  Mail,
+  Phone,
+  ShieldCheck,
+  Stethoscope,
+  User,
+} from 'lucide-react';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db, handleFirestoreError, OperationType } from '../lib/firebase';
 import type { Translations } from '../lib/i18n';
@@ -134,8 +147,9 @@ export function BookingSection({ t, preselectedService }: BookingSectionProps) {
           {/* Left Column: Schedule Reference */}
           <div className="lg:col-span-5 space-y-6">
             <div>
-              <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#087E8B] dark:text-[#BFD7EA] mb-3">
-                {t.booking.kicker}
+              <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase text-[#087E8B] dark:text-[#BFD7EA] mb-3">
+                <CalendarCheck className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <span>{t.booking.kicker}</span>
               </p>
               <h2 className="font-display text-3xl md:text-4xl font-semibold text-[#0B3954] dark:text-white leading-tight text-balance">
                 {t.booking.title}
@@ -152,13 +166,16 @@ export function BookingSection({ t, preselectedService }: BookingSectionProps) {
               </div>
 
               <ul className="space-y-3 text-sm text-[#1F2937] dark:text-[#E5EDF2] tabular-nums">
-                <li className="flex items-center justify-between border-b border-[#0B3954]/8 dark:border-white/10 pb-2.5">
+                <li className="flex items-center gap-2 border-b border-[#0B3954]/8 dark:border-white/10 pb-2.5">
+                  <Calendar className="w-3.5 h-3.5 text-[#087E8B] dark:text-[#D4B46A] shrink-0" strokeWidth={1.65} aria-hidden="true" />
                   <span>{t.booking.mon}</span>
                 </li>
-                <li className="flex items-center justify-between border-b border-[#0B3954]/8 dark:border-white/10 pb-2.5">
+                <li className="flex items-center gap-2 border-b border-[#0B3954]/8 dark:border-white/10 pb-2.5">
+                  <Calendar className="w-3.5 h-3.5 text-[#087E8B] dark:text-[#D4B46A] shrink-0" strokeWidth={1.65} aria-hidden="true" />
                   <span>{t.booking.tueThu}</span>
                 </li>
-                <li className="flex items-center justify-between pb-1">
+                <li className="flex items-center gap-2 pb-1">
+                  <Calendar className="w-3.5 h-3.5 text-[#087E8B] dark:text-[#D4B46A] shrink-0" strokeWidth={1.65} aria-hidden="true" />
                   <span>{t.booking.wedFri}</span>
                 </li>
               </ul>
@@ -166,6 +183,11 @@ export function BookingSection({ t, preselectedService }: BookingSectionProps) {
               <p className="text-xs text-[#1F2937]/70 dark:text-[#BFD7EA] pt-2 leading-relaxed border-t border-[#0B3954]/8 dark:border-white/10">
                 {t.booking.weekendNote}
               </p>
+
+              <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-[#B89242]/10 dark:bg-[#D4B46A]/10 border border-[#B89242]/30 dark:border-[#D4B46A]/30 text-xs text-[#0B3954] dark:text-[#F4E8C6] leading-relaxed">
+                <Info className="w-4 h-4 text-[#B89242] dark:text-[#D4B46A] shrink-0 mt-0.5" />
+                <span>{t.booking.cmrbAvailabilityNote}</span>
+              </div>
             </div>
           </div>
 
@@ -196,6 +218,11 @@ export function BookingSection({ t, preselectedService }: BookingSectionProps) {
                     <p className="pt-1 text-[#1F2937] dark:text-white">
                       {confirmed.serviceTitle} · {formatDateBR(confirmed.date)} · {confirmed.timeSlot}
                     </p>
+                  </div>
+
+                  <div className="max-w-md mx-auto flex items-start gap-2.5 p-3.5 rounded-xl bg-[#B89242]/10 dark:bg-[#D4B46A]/10 border border-[#B89242]/30 dark:border-[#D4B46A]/30 text-left text-xs text-[#0B3954] dark:text-[#F4E8C6] leading-relaxed">
+                    <Info className="w-4 h-4 text-[#B89242] dark:text-[#D4B46A] shrink-0 mt-0.5" />
+                    <span>{t.booking.cmrbAvailabilityNote}</span>
                   </div>
 
                   <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
@@ -238,8 +265,9 @@ export function BookingSection({ t, preselectedService }: BookingSectionProps) {
 
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-[#0B3954] dark:text-[#BFD7EA] mb-1.5">
-                        {t.booking.nameLabel} *
+                      <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B3954] dark:text-[#BFD7EA] mb-1.5">
+                        <User className="w-3.5 h-3.5 text-[#087E8B] dark:text-[#D4B46A]" strokeWidth={1.65} aria-hidden="true" />
+                        <span>{t.booking.nameLabel} *</span>
                       </label>
                       <input
                         type="text"
@@ -252,8 +280,9 @@ export function BookingSection({ t, preselectedService }: BookingSectionProps) {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#0B3954] dark:text-[#BFD7EA] mb-1.5">
-                        {t.booking.phoneLabel} *
+                      <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B3954] dark:text-[#BFD7EA] mb-1.5">
+                        <Phone className="w-3.5 h-3.5 text-[#087E8B] dark:text-[#D4B46A]" strokeWidth={1.65} aria-hidden="true" />
+                        <span>{t.booking.phoneLabel} *</span>
                       </label>
                       <input
                         type="tel"
@@ -269,8 +298,9 @@ export function BookingSection({ t, preselectedService }: BookingSectionProps) {
 
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-[#0B3954] dark:text-[#BFD7EA] mb-1.5">
-                        {t.booking.emailLabel} *
+                      <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B3954] dark:text-[#BFD7EA] mb-1.5">
+                        <Mail className="w-3.5 h-3.5 text-[#087E8B] dark:text-[#D4B46A]" strokeWidth={1.65} aria-hidden="true" />
+                        <span>{t.booking.emailLabel} *</span>
                       </label>
                       <input
                         type="email"
@@ -283,8 +313,9 @@ export function BookingSection({ t, preselectedService }: BookingSectionProps) {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#0B3954] dark:text-[#BFD7EA] mb-1.5">
-                        {t.booking.serviceLabel} *
+                      <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B3954] dark:text-[#BFD7EA] mb-1.5">
+                        <Stethoscope className="w-3.5 h-3.5 text-[#087E8B] dark:text-[#D4B46A]" strokeWidth={1.65} aria-hidden="true" />
+                        <span>{t.booking.serviceLabel} *</span>
                       </label>
                       <select
                         value={service}
@@ -302,8 +333,9 @@ export function BookingSection({ t, preselectedService }: BookingSectionProps) {
 
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-[#0B3954] dark:text-[#BFD7EA] mb-1.5">
-                        {t.booking.dateLabel} *
+                      <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B3954] dark:text-[#BFD7EA] mb-1.5">
+                        <Calendar className="w-3.5 h-3.5 text-[#087E8B] dark:text-[#D4B46A]" strokeWidth={1.65} aria-hidden="true" />
+                        <span>{t.booking.dateLabel} *</span>
                       </label>
                       <input
                         type="date"
@@ -315,8 +347,9 @@ export function BookingSection({ t, preselectedService }: BookingSectionProps) {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#0B3954] dark:text-[#BFD7EA] mb-1.5">
-                        {t.booking.insuranceLabel}
+                      <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B3954] dark:text-[#BFD7EA] mb-1.5">
+                        <ShieldCheck className="w-3.5 h-3.5 text-[#087E8B] dark:text-[#D4B46A]" strokeWidth={1.65} aria-hidden="true" />
+                        <span>{t.booking.insuranceLabel}</span>
                       </label>
                       <input
                         type="text"
@@ -331,8 +364,9 @@ export function BookingSection({ t, preselectedService }: BookingSectionProps) {
 
                   {/* Interactive Time Slots Grid */}
                   <div>
-                    <label className="block text-xs font-semibold text-[#0B3954] dark:text-[#BFD7EA] mb-2">
-                      {t.booking.timeLabel} *
+                    <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B3954] dark:text-[#BFD7EA] mb-2">
+                      <Clock className="w-3.5 h-3.5 text-[#087E8B] dark:text-[#D4B46A]" strokeWidth={1.65} aria-hidden="true" />
+                      <span>{t.booking.timeLabel} *</span>
                     </label>
                     {availableSlots.length === 0 ? (
                       <p className="text-xs text-[#B89242] bg-[#B89242]/10 border border-[#B89242]/25 rounded-lg px-3.5 py-2.5">
@@ -362,8 +396,9 @@ export function BookingSection({ t, preselectedService }: BookingSectionProps) {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#0B3954] dark:text-[#BFD7EA] mb-1.5">
-                      {t.booking.notesLabel}
+                    <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B3954] dark:text-[#BFD7EA] mb-1.5">
+                      <FileText className="w-3.5 h-3.5 text-[#087E8B] dark:text-[#D4B46A]" strokeWidth={1.65} aria-hidden="true" />
+                      <span>{t.booking.notesLabel}</span>
                     </label>
                     <textarea
                       rows={3}
@@ -375,12 +410,18 @@ export function BookingSection({ t, preselectedService }: BookingSectionProps) {
                     />
                   </div>
 
+                  <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-[#B89242]/10 dark:bg-[#D4B46A]/10 border border-[#B89242]/30 dark:border-[#D4B46A]/30 text-xs text-[#0B3954] dark:text-[#F4E8C6] leading-relaxed">
+                    <Info className="w-4 h-4 text-[#B89242] dark:text-[#D4B46A] shrink-0 mt-0.5" />
+                    <span>{t.booking.cmrbAvailabilityNote}</span>
+                  </div>
+
                   <button
                     type="submit"
                     disabled={submitting || availableSlots.length === 0}
-                    className="w-full py-3 rounded-lg bg-[#087E8B] hover:bg-[#06636E] disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold transition-colors cursor-pointer"
+                    className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-lg bg-[#087E8B] hover:bg-[#06636E] disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold transition-colors cursor-pointer"
                   >
-                    {submitting ? t.booking.submitting : t.booking.submitBtn}
+                    <CheckCircle2 className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                    <span>{submitting ? t.booking.submitting : t.booking.submitBtn}</span>
                   </button>
                 </form>
               )}

@@ -229,7 +229,7 @@ export function createDefaultBlock(type: CustomBlockType, page: RoutePath): Cust
         title: 'Cuidado especializado e individualizado',
         subtitle: 'Destaque',
         body: 'Descreva aqui um diferencial do atendimento, equipamento, técnica cirúrgica ou orientação de reabilitação.',
-        imageUrl: '/src/assets/images/service_consultation_1798638605577.jpg',
+        imageUrl: '/src/assets/images/svc_img_consultation_1798660189507.jpg',
         imagePosition: 'left',
         tone: 'light',
         buttonLabel: 'Saiba mais',
